@@ -1,0 +1,24 @@
+{
+  "name": "phil-subbly",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Subbly plugin marketplace. Tooling only: no plugin ships from this package.",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "lint": "eslint .",
+    "lint:strict": "subbly-plugins lint --strict",
+    "plugins": "subbly-plugins",
+    "skill": "npx skills add subbly/subbly-plugin-examples --skill plugin-creator"
+  },
+  "devDependencies": {
+    "@eslint/json": "^2.0.1",
+    "@eslint/markdown": "^8.0.3",
+    "@subbly/plugins-cli": "~0.0.3",
+    "eslint": "^10.8.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.20.0"
+}

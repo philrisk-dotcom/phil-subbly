@@ -1,0 +1,13 @@
+{
+  // ESLint brings the release-gate rules into the editor as you type. The
+  // extension only checks JS by default, so JSON and Markdown are opted in.
+  "eslint.validate": ["json", "jsonc", "markdown", "javascript"],
+  "eslint.useFlatConfig": true,
+  "files.associations": {
+    "SKILL.md": "markdown",
+    "AGENT.md": "markdown"
+  },
+  "search.exclude": {
+    "**/node_modules": true
+  }
+}

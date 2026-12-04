@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks a commit while the marketplace fails the release gate.
+# Skip it once with: git commit --no-verify
+exec pnpm exec subbly-plugins lint
