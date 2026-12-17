@@ -9,9 +9,13 @@ import { TerminalError } from '@subbly/workflows'
 // Subbly makes a metafield's slug from its name, so a field may be
 // hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
 const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
+// Subbly reads a json metafield back as an object but only accepts it as a
+// JSON string, so those values are written back stringified.
+const writeValue = (field, value) =>
+  field.dataType === 'json' || (value !== null && typeof value === 'object') ? (typeof value === 'string' ? value : JSON.stringify(value)) : value
 const toWrite = (field) => ({
   id: field.id,
-  values: (field.values ?? []).map((v) => (field.preset ? { id: v.valueId ?? v.id } : { value: v.value })),
+  values: (field.values ?? []).map((v) => (field.preset ? { id: v.valueId ?? v.id } : { value: writeValue(field, v.value) })),
 })
 
 export const run = async (results) => {

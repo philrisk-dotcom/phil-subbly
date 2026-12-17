@@ -15,7 +15,13 @@ export const run = async (results, ctx) => {
   if (!methodId) return { ...base, reason: 'The pickup shipping method ID setting is empty' }
   if (String(cart?.shippingMethodId ?? '') !== methodId) return { ...base, reason: `Shipping method ${cart?.shippingMethodId} is not pickup` }
   if (orderIds.length === 0) return { ...base, reason: 'The checkout created no order' }
-  if (await ctx.store.get(storeKey)) return { ...base, reason: `Already sent: ${storeKey}` }
+  // The marker is cleared once Subbly holds the HubBox id, so one still here
+  // means HubBox has the order but saving it failed. Carry on: create_order
+  // reuses the stored id and never sends the order twice.
+  if (await ctx.store.get(storeKey)) {
+    console.log(`order ${primaryOrderId}: already in HubBox, saving its id to Subbly again`)
+    return { ...base, send: true, resumed: true, reason: `Resuming the save: ${storeKey}` }
+  }
 
   console.log(`cart ${cart.id}: pickup checkout, orders ${orderIds.join(',')}`)
   return { ...base, send: true, reason: 'Pickup checkout' }
