@@ -3,8 +3,8 @@
 Report pass or fail for each check, with how you tested it.
 
 1. Home delivery works exactly as before and sends nothing to HubBox.
-2. Choosing the pickup method opens the map at the customer's postcode.
-3. Confirming a point saves the right address, with the exact `S2S` line, and all six `hubbox_` metafields. After the test checkout, the subscription holds `hubbox_collect_point_id` and `hubbox_dpd_shop_id`.
+2. Choosing the pickup method opens the map at the customer's postcode. Clicking a pin saves nothing; only confirming does.
+3. Confirming a point saves the right address, with the exact `S2S` line, and all six `hubbox_` metafields, and the confirmation shows only after the cart is read back. A point that is not DPD in the UK, or lacks either ID, is refused and nothing is saved. A failed save shows the error and keeps payment blocked. After the test checkout, the subscription holds `hubbox_collect_point_id` and `hubbox_dpd_shop_id`.
 4. The pickup method is still selected, at the same price, after the address changes.
 5. Payment is blocked without a point, including when the browser check is bypassed.
 6. With pickup selected and a point saved, Apple Pay and Google Pay in Stripe test mode each create an order addressed to the shop, with the exact `S2S` line and the pickup method. No wallet sheet asks for a shipping address or offers the pickup method, and a wallet payment with no saved point is refused. Name any wallet you could not test.

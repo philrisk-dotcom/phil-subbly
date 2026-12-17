@@ -28,8 +28,8 @@ Subscribe with `manager.events.subscribe(topic, callback)`. The data is in `payl
 
 | Topic | What the checkout does |
 |---|---|
-| `COLLECT_POINT_CONFIRMED` | Validate and save the point, show the confirmation, close the modal |
-| `COLLECT_POINT_SELECTED` | Nothing: the customer has not confirmed yet |
+| `COLLECT_POINT_CONFIRMED` | Verify, save, read back, then confirm, as Confirming a point in [cart-address.md](cart-address.md) says |
+| `COLLECT_POINT_SELECTED` | A pin was clicked. At most preview the shop; never save it |
 | `COLLECT_POINT_UNSELECTED` | Keep any saved point. This also fires when the customer moves the map or goes back |
 | `SEARCH_FAILED` | Leave the modal open so they can search again |
 | `BOOT_FAILED` | Close the modal, say pickup is unavailable right now, and offer home delivery |
