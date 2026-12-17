@@ -29,7 +29,7 @@ When a setting is empty or wrong, tell the user to change it in the plugin's set
    - Whether cart metadata reaches the order, the subscription or both, and whether the metafields must exist first.
    - Whether changing the cart's shipping address resets the shipping method, recalculates the price or overwrites the customer's saved address.
    - Whether the subscription keeps the first order's shipping address and method for renewals, and whether checkout saves the cart's metadata on the subscription. Renewals reach HubBox only through the point saved there or on an earlier order, so say plainly if either is not the case.
-   - Which express payments are on (Apple Pay, Google Pay, PayPal), and whether they can replace the shipping address.
+   - Which express payments are on (Apple Pay, Google Pay, PayPal), where their buttons show, and which handlers copy the wallet's shipping address or method into the cart. Each one must follow the `hubbox-checkout` skill's `references/express-payments.md`, so a wallet never replaces the chosen shop.
 
    Done when every point has an answer or a stated gap. **Stop**: give the findings and anything that changes the plan.
 

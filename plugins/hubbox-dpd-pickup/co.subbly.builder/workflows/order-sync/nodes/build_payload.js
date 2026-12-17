@@ -1,6 +1,7 @@
 // Builds the HubBox Orders API body from the Subbly orders. It holds no secret.
-// A pickup checkout without a valid HubBox collect point ID fails here, so the
-// failure alert goes out instead of a silent skip.
+// A pickup checkout without a valid HubBox collect point ID, or whose address
+// no longer has the chosen shop's S2S line, fails here, so the failure alert
+// goes out instead of a silent skip or a wrong HubBox order.
 import { TerminalError } from '@subbly/workflows'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -43,11 +44,22 @@ export const run = async (results, ctx) => {
   const postalCode = text(address.zip, null)
   if (!postalCode) throw new TerminalError(`Order ${primary.id} has no shipping postcode`)
 
+  // The order must still ship to the saved shop. An express payment such as
+  // Apple Pay or Google Pay can replace the shipping address; such an order
+  // alerts instead of reaching HubBox with a point it will not be sent to.
+  const line2 = String(address.addressTwo ?? '').trim()
+  const addressShop = /^S2S(\S+)$/i.exec(line2)?.[1] ?? null
+  if (!addressShop) {
+    throw new TerminalError(`Order ${primary.id} uses the pickup method, but its address line 2 is "${line2}", not S2S and a DPD shop ID, so DPD would not deliver it to the shop. An express payment such as Apple Pay or Google Pay may have replaced the address. Correct the order and subscription address to the chosen shop before it ships, then re-run.`)
+  }
+  const savedShop = metaValue(cart.metadata, 'hubbox_dpd_shop_id')
+    ?? orders.map((o) => metaValue(o.metadata, 'hubbox_dpd_shop_id')).find(Boolean)
+  if (savedShop && savedShop.toUpperCase() !== addressShop.toUpperCase()) {
+    throw new TerminalError(`Order ${primary.id} ships to DPD shop ${addressShop}, but the chosen pickup point is shop ${savedShop}. Correct the order and subscription address, or the saved point, so they match, then re-run.`)
+  }
   // Saved on the orders with the HubBox order ID, so renewals can find the
   // point even when the subscription does not hold it.
-  const dpdShopId = metaValue(cart.metadata, 'hubbox_dpd_shop_id')
-    ?? orders.map((o) => metaValue(o.metadata, 'hubbox_dpd_shop_id')).find(Boolean)
-    ?? (/^S2S(\S+)$/i.exec(String(address.addressTwo ?? '').trim())?.[1] ?? null)
+  const dpdShopId = savedShop ?? addressShop
 
   const lineItems = []
   for (const order of orders) {

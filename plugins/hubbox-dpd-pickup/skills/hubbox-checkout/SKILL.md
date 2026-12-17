@@ -1,6 +1,6 @@
 ---
 name: hubbox-checkout
-description: HubBox DPD Pickup in the custom checkout. Use when building or changing the pickup point map, the pickup shipping method, the saved pickup address or the payment guard; when a pickup point does not save or the S2S address line is wrong; when the user asks to restyle or fix pickup at checkout.
+description: HubBox DPD Pickup in the custom checkout. Use when building or changing the pickup point map, the pickup shipping method, the saved pickup address, the payment guard, or Apple Pay, Google Pay and other express payments alongside pickup; when a pickup point does not save or the S2S address line is wrong; when the user asks to restyle or fix pickup at checkout.
 ---
 
 # HubBox pickup in the checkout
@@ -16,7 +16,7 @@ Keep the rest of the checkout working exactly as now: home delivery, coupons, re
 3. **Open the map and handle its events**, as [references/widget.md](references/widget.md) says. Done when choosing the method opens the map at the customer's postcode and a confirmed point reaches your save handler.
 4. **Save the point to the cart**, as [references/cart-address.md](references/cart-address.md) says. Done when the cart holds the pickup address with the exact `S2S` line, all six `hubbox_` metafields, and the pickup method at its original price.
 5. **Show the chosen point.** Show its name, address and opening hours, and a "Change pickup point" link. Use `<hubbox-pickup-confirmation-modern>` if it suits the design, otherwise build one that matches the checkout. Hours arrive as `openingHours`, so map them if the component expects `openingTimes`. Say: "DPD will email you when your order is ready to collect. Please collect it within 7 days." Hide or lock the delivery address fields while pickup is active. Done when the confirmation shows after a refresh, a back-button press and a login.
-6. **Guard payment.** Block payment while the pickup method is selected without a complete, saved point, in the browser **and** on the server just before payment, with the message "Please choose a pickup point to continue." Disable payment while a save is in progress, and on a failed save show an error and do not show the point as confirmed. An express payment must not replace the pickup address; if that cannot be guaranteed, hide express payments while pickup is selected. Done when payment is refused with the browser check bypassed.
+6. **Guard payment.** Block payment while the pickup method is selected without a complete, saved point, in the browser **and** on the server just before payment, with the message "Please choose a pickup point to continue." Disable payment while a save is in progress, and on a failed save show an error and do not show the point as confirmed. Apple Pay, Google Pay and other express payments follow [references/express-payments.md](references/express-payments.md), so a wallet never replaces the chosen shop. Done when payment is refused with the browser check bypassed, and when an express payment with pickup selected creates an order addressed to the shop.
 7. **Match the design.** Use the checkout's fonts, colours, buttons and spacing. It works at 360px wide, by keyboard and with a screen reader. Focus moves into the modal when it opens and back when it closes, and Escape closes it. Done when each of these holds in the preview.
 
 ## Changing their mind
