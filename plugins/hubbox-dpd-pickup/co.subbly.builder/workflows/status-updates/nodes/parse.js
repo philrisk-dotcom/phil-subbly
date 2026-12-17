@@ -1,5 +1,6 @@
-// Reads a HubBox webhook. HubBox's field names are not confirmed, so this
-// accepts the common ones and skips, with the body's top-level keys in the
+// Reads a parcel status webhook. HubBox Console has no webhook setting and
+// no sender's field names are confirmed, so this is optional and accepts the
+// common ones and skips, with the body's top-level keys in the
 // reason, when it cannot find an order reference or a status. The order
 // reference is the externalId the order sync sent: the Subbly order ID.
 
