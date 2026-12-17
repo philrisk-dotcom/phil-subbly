@@ -28,28 +28,29 @@ When a setting is empty or wrong, tell the user to change it in the plugin's set
    - The exact shipping address fields Subbly accepts, including whether there is a company field, and any length limits.
    - Whether cart metadata reaches the order, the subscription or both, and whether the metafields must exist first.
    - Whether changing the cart's shipping address resets the shipping method, recalculates the price or overwrites the customer's saved address.
-   - Whether the subscription keeps the first order's shipping address and method for renewals. If it does, renewals will ship to the pickup shop with the `S2S` line but will never reach HubBox, because the order sync sends checkout orders only. Say this plainly.
-   - Which express payments are on (Apple Pay, Google Pay, PayPal), and whether they can replace the shipping address.
+   - Whether the subscription keeps the first order's shipping address and method for renewals, and whether checkout saves the cart's metadata on the subscription. Renewals reach HubBox only through the point saved there or on an earlier order, so say plainly if either is not the case.
+   - Which express payments are on (Apple Pay, Google Pay, PayPal), where their buttons show, and which handlers copy the wallet's shipping address or method into the cart. Each one must follow the `hubbox-checkout` skill's `references/express-payments.md`, so a wallet never replaces the chosen shop.
 
    Done when every point has an answer or a stated gap. **Stop**: give the findings and anything that changes the plan.
 
 2. **Create the metafields.** Read the shop's metafields first and create only the missing ones. Each is a single-line string unless noted:
-   - Written by the checkout, storefront access, saved to the subscription: `hubbox_pickup` (boolean), `hubbox_collect_point_id`, `hubbox_dpd_shop_id`, `hubbox_point_name`, `hubbox_network`, `hubbox_home_address` (json).
+   - Written by the checkout, storefront access, saved to the subscription, not editable by customers (`editable: 0`, so a customer cannot change the point their renewals go to from their account): `hubbox_pickup` (boolean), `hubbox_collect_point_id`, `hubbox_dpd_shop_id`, `hubbox_point_name`, `hubbox_network`, `hubbox_home_address` (json). If any already exists as editable, change it to not editable.
    - Written by the workflows, private access: `hubbox_order_id`, `hubbox_linked_order_ids`.
 
-   Done when all eight exist with these slugs. The order sync fails with an alert if either workflow metafield is missing.
+   Done when all eight exist with these slugs. The order and renewal syncs fail with an alert if either workflow metafield is missing.
 
 3. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
 
-4. **Check the workflows.** The plugin ships four workflows, all switched off. Say what each does, in one line each:
-   - **HubBox Order Sync** sends each completed pickup checkout to HubBox once and saves the HubBox order ID on the Subbly orders. Renewals never fire it.
+4. **Check the workflows.** The plugin ships five workflows, all switched off. Say what each does, in one line each:
+   - **HubBox Order Sync** sends each completed pickup checkout to HubBox once and saves the HubBox order ID and the pickup point on the Subbly orders.
+   - **HubBox Renewal Sync** sends each pickup renewal to HubBox once, to the point saved on the subscription or an earlier order, and alerts instead when that point is missing or no longer matches the order address.
    - **HubBox Order Cancel** removes the HubBox order when its Subbly orders are all cancelled.
-   - **HubBox Missing Order Check** emails a daily digest of pickup orders from the last 8 days that have no HubBox order ID.
+   - **HubBox Missing Order Check** emails a daily digest of pickup orders, checkouts and renewals, from the last 8 days that have no HubBox order ID.
    - **HubBox Status Updates** receives HubBox parcel events on its own webhook address and tags the Subbly order with the status, such as `hubbox: collected`.
 
-   Run each with its fixtures, which pin every HubBox call, Subbly write and email. Done when each fixture run succeeds and the home-delivery fixture skips at the first switch.
+   Run each with its fixtures, which pin every HubBox call, Subbly write and email. Done when each fixture run succeeds, the home-delivery fixture skips at the first switch, and Renewal Sync's checkout-order fixture skips at `ready`.
 
-5. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201 and that the order now holds `hubbox_order_id`. Cancel that order and confirm HubBox Order Cancel removed it once. Then connect status updates as the `hubbox-sync` skill says, if the user's HubBox account sends webhooks. Done when each is confirmed or the failure is reported with its run.
+5. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync and HubBox Renewal Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201, that the order now holds `hubbox_order_id`, `hubbox_collect_point_id` and `hubbox_dpd_shop_id`, that the subscription holds `hubbox_collect_point_id`, and that Renewal Sync skipped the checkout order. If the user approves a test renewal, which charges the test payment method, bring the subscription's next payment date forward and confirm the renewal order reaches HubBox with the same collect point. Cancel that order and confirm HubBox Order Cancel removed it once. Then connect status updates as the `hubbox-sync` skill says, if the user's HubBox account sends webhooks. Done when each is confirmed or the failure is reported with its run.
 
 6. **Acceptance checks.** Load the `hubbox-checkout` skill's `references/acceptance.md` and report pass or fail for each check. **Stop**: send the results and wait for the user's approval to go live.
 

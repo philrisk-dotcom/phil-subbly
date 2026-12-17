@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hubbox-dpd-pickup",
-  "description": "Lets customers choose a DPD Pickup shop at checkout with the HubBox map, delivers the order there, and keeps HubBox in step through workflows that send each pickup order, cancel it, and flag any that failed to sync.",
+  "description": "Lets customers choose a DPD Pickup shop at checkout with the HubBox map, delivers the order there, and keeps HubBox in step through workflows that send each pickup order, renewals included, cancel it, and flag any that failed to sync.",
   "keywords": ["hubbox", "dpd", "pickup", "click and collect", "checkout", "shipping"],
   "extensions": {
     "co.subbly.builder": {

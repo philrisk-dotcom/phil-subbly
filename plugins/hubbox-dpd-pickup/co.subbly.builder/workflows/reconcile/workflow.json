@@ -17,8 +17,7 @@
       "input": {
         "createdAt": { "expression": "{'gte': results.window.gte, 'lte': results.window.lte}" },
         "statuses": ["awaiting_delivery", "shipped", "future_shipment"],
-        "perPage": 100,
-        "expand": ["subscription"]
+        "perPage": 100
       },
       "pages": true
     },

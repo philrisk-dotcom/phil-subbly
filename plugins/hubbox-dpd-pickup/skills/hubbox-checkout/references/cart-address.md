@@ -31,6 +31,8 @@ Cart, order and subscription metadata can be replaced as a whole list on write. 
 
 The order sync workflow reads `hubbox_collect_point_id` from the completed cart. A pickup order without a valid one fails the sync and sends the alert.
 
+The checkout saves these metafields on the subscription, because each is created to save on the subscription. Renewals reuse that saved point: the renewal sync sends each renewal to HubBox with the subscription's `hubbox_collect_point_id`, and checks that the order still ships to `hubbox_dpd_shop_id`.
+
 ## Billing and saved addresses
 
 The billing address stays the customer's own. If "billing same as shipping" is ticked, use the home address, not the shop. The shop never goes into the customer's address book and never becomes their default address.
