@@ -6,6 +6,9 @@
 // a failure: HubBox already holds the order at this step.
 import { TerminalError } from '@subbly/workflows'
 
+// Subbly makes a metafield's slug from its name, so a field may be
+// hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
+const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
 const toWrite = (field) => ({
   id: field.id,
   values: (field.values ?? []).map((v) => (field.preset ? { id: v.valueId ?? v.id } : { value: v.value })),
@@ -14,7 +17,7 @@ const toWrite = (field) => ({
 export const run = async (results) => {
   const { check, create_order: created, build_payload: payload } = results
   const orders = (results.get_orders ?? []).filter(Boolean)
-  const bySlug = Object.fromEntries((results.metafields?.data ?? []).map((m) => [m.slug, m.id]))
+  const bySlug = Object.fromEntries((results.metafields?.data ?? []).map((m) => [slugKey(m.slug), m.id]))
   const orderField = bySlug.hubbox_order_id
   const linkedField = bySlug.hubbox_linked_order_ids
   const pointFields = [
@@ -26,7 +29,7 @@ export const run = async (results) => {
     throw new TerminalError(`order ${check.primaryOrderId}: HubBox returned no order id, so nothing can be saved in Subbly. Do not send the order again.`)
   }
   if (!orderField || !linkedField) {
-    throw new TerminalError(`order ${check.primaryOrderId}: HubBox order ${created.hubboxOrderId} was created, but the hubbox_order_id or hubbox_linked_order_ids metafield is missing. Run the plugin setup to create them. Do not send the order again.`)
+    throw new TerminalError(`order ${check.primaryOrderId}: HubBox order ${created.hubboxOrderId} was created, but the hubbox_order_id or hubbox_linked_order_ids metafield (with dashes or underscores) is missing. Run the plugin setup to create them. Do not send the order again.`)
   }
 
   const ours = new Set([orderField, linkedField, ...pointFields.map(([id]) => id)])

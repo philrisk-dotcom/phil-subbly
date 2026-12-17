@@ -3,6 +3,10 @@
 // order.completed fires once per invoice, at checkout and on each renewal,
 // with the first order of the invoice. build_payload tells the two apart.
 
+// Subbly makes a metafield's slug from its name, so a field may be
+// hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
+const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
+
 export const run = async (results, ctx) => {
   const order = results.trigger.data
   const methodId = String(ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID ?? '').trim()
@@ -19,7 +23,7 @@ export const run = async (results, ctx) => {
   if (String(order?.shippingMethodId ?? '') !== methodId) return { ...base, reason: `Shipping method ${order?.shippingMethodId} is not pickup` }
   if (!subscriptionId) return { ...base, reason: 'A one-time order: HubBox Order Sync sends it at checkout' }
   if (!invoiceId) return { ...base, reason: `Order ${primaryOrderId} has no invoice` }
-  const hasHubboxId = (order.metadata ?? []).some((m) => m?.slug === 'hubbox_order_id' && m.values?.[0]?.value)
+  const hasHubboxId = (order.metadata ?? []).some((m) => slugKey(m?.slug) === 'hubbox_order_id' && m.values?.[0]?.value)
   if (hasHubboxId) return { ...base, reason: `Order ${primaryOrderId} already has a HubBox order` }
   if (await ctx.store.get(storeKey)) return { ...base, reason: `Already sent: ${storeKey}` }
 

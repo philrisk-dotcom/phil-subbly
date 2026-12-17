@@ -37,7 +37,9 @@ When a setting is empty or wrong, tell the user to change it in the plugin's set
    - Written by the checkout, storefront access, saved to the subscription, not editable by customers (`editable: 0`, so a customer cannot change the point their renewals go to from their account): `hubbox_pickup` (boolean), `hubbox_collect_point_id`, `hubbox_dpd_shop_id`, `hubbox_point_name`, `hubbox_network`, `hubbox_home_address` (json). If any already exists as editable, change it to not editable.
    - Written by the workflows, private access: `hubbox_order_id`, `hubbox_linked_order_ids`.
 
-   Done when all eight exist with these slugs. The order and renewal syncs fail with an alert if either workflow metafield is missing.
+   Subbly makes each slug from the name you give, and usually writes it with dashes, so `hubbox_order_id` becomes `hubbox-order-id`. That is expected: the checkout and every workflow treat a dash and an underscore as the same. Never create a second field to get the other spelling, and never stop setup over it. If a shop has both spellings of one field, stop and ask the user which one to keep, because the workflows would read only one of them.
+
+   Done when each of the eight exists once, in either spelling. The order and renewal syncs fail with an alert if either workflow metafield is missing.
 
 3. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
 

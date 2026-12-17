@@ -75,7 +75,11 @@
           "hubbox_order_id",
           "hubbox_linked_order_ids",
           "hubbox_collect_point_id",
-          "hubbox_dpd_shop_id"
+          "hubbox_dpd_shop_id",
+          "hubbox-order-id",
+          "hubbox-linked-order-ids",
+          "hubbox-collect-point-id",
+          "hubbox-dpd-shop-id"
         ],
         "perPage": 100
       }
@@ -172,18 +176,56 @@
     }
   ],
   "edges": [
-    { "from": "trigger", "to": "check" },
-    { "from": "check", "to": "route" },
-    { "from": "route", "to": "subscription", "output": "send" },
-    { "from": "subscription", "to": "first_invoice" },
-    { "from": "first_invoice", "to": "orders" },
-    { "from": "orders", "to": "metafields" },
-    { "from": "metafields", "to": "build_payload" },
-    { "from": "build_payload", "to": "ready" },
-    { "from": "ready", "to": "create_order", "output": "send" },
-    { "from": "create_order", "to": "plan_metadata" },
-    { "from": "plan_metadata", "to": "save_result" },
-    { "from": "save_result", "to": "clear_marker" }
+    {
+      "from": "trigger",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "subscription",
+      "output": "send"
+    },
+    {
+      "from": "subscription",
+      "to": "first_invoice"
+    },
+    {
+      "from": "first_invoice",
+      "to": "orders"
+    },
+    {
+      "from": "orders",
+      "to": "metafields"
+    },
+    {
+      "from": "metafields",
+      "to": "build_payload"
+    },
+    {
+      "from": "build_payload",
+      "to": "ready"
+    },
+    {
+      "from": "ready",
+      "to": "create_order",
+      "output": "send"
+    },
+    {
+      "from": "create_order",
+      "to": "plan_metadata"
+    },
+    {
+      "from": "plan_metadata",
+      "to": "save_result"
+    },
+    {
+      "from": "save_result",
+      "to": "clear_marker"
+    }
   ],
   "onFailure": "send_alert"
 }

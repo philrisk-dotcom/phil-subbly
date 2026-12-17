@@ -17,6 +17,8 @@ The plugin ships five workflows. The agent can read and run them, but not edit t
 
 A pickup order is one whose `shippingMethodId` equals the pickup shipping method ID setting.
 
+Metafield slugs here use underscores. Subbly often saves them with dashes, such as `hubbox-order-id`; the workflows read either. When you write one by hand, look it up by either spelling.
+
 ## How renewals find the pickup point
 
 A renewal order copies the subscription's shipping address, so it already ships to the shop with the `S2S` line. HubBox also needs the collect point ID, which the address does not hold. HubBox Renewal Sync reads it, with `hubbox_dpd_shop_id`, from the first of these that has it:

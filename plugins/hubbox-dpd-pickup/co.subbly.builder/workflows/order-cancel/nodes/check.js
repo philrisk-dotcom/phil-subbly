@@ -1,8 +1,11 @@
 // Decides whether this cancelled order has a HubBox order to remove. It never
 // throws, because the failure alert reads its output.
 
+// Subbly makes a metafield's slug from its name, so a field may be
+// hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
+const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
 const metaValue = (metadata, slug) => {
-  const value = (metadata ?? []).find((m) => m?.slug === slug)?.values?.[0]?.value
+  const value = (metadata ?? []).find((m) => slugKey(m?.slug) === slugKey(slug))?.values?.[0]?.value
   return value == null ? '' : String(value).trim()
 }
 
