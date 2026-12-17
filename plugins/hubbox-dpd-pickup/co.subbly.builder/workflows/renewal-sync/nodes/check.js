@@ -25,7 +25,13 @@ export const run = async (results, ctx) => {
   if (!invoiceId) return { ...base, reason: `Order ${primaryOrderId} has no invoice` }
   const hasHubboxId = (order.metadata ?? []).some((m) => slugKey(m?.slug) === 'hubbox_order_id' && m.values?.[0]?.value)
   if (hasHubboxId) return { ...base, reason: `Order ${primaryOrderId} already has a HubBox order` }
-  if (await ctx.store.get(storeKey)) return { ...base, reason: `Already sent: ${storeKey}` }
+  // The marker is cleared once Subbly holds the HubBox id, so one still here
+  // means HubBox has the order but saving it failed. Carry on: create_order
+  // reuses the stored id and never sends the order twice.
+  if (await ctx.store.get(storeKey)) {
+    console.log(`order ${primaryOrderId}: already in HubBox, saving its id to Subbly again`)
+    return { ...base, send: true, resumed: true, reason: `Resuming the save: ${storeKey}` }
+  }
 
   console.log(`order ${primaryOrderId}: pickup order on subscription ${subscriptionId}, invoice ${invoiceId}`)
   return { ...base, send: true, reason: 'Pickup order on a subscription' }
