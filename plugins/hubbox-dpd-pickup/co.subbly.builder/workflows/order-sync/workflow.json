@@ -62,7 +62,9 @@
       "input": {
         "slugs": [
           "hubbox_order_id",
-          "hubbox_linked_order_ids"
+          "hubbox_linked_order_ids",
+          "hubbox_collect_point_id",
+          "hubbox_dpd_shop_id"
         ],
         "perPage": 100
       }

@@ -4,7 +4,7 @@ Report pass or fail for each check, with how you tested it.
 
 1. Home delivery works exactly as before and sends nothing to HubBox.
 2. Choosing the pickup method opens the map at the customer's postcode.
-3. Confirming a point saves the right address, with the exact `S2S` line, and all six `hubbox_` metafields.
+3. Confirming a point saves the right address, with the exact `S2S` line, and all six `hubbox_` metafields. After the test checkout, the subscription holds `hubbox_collect_point_id` and `hubbox_dpd_shop_id`.
 4. The pickup method is still selected, at the same price, after the address changes.
 5. Payment is blocked without a point, including when the browser check is bypassed.
 6. Reopening the map, moving it and closing it keeps the saved point.
@@ -15,7 +15,7 @@ Report pass or fail for each check, with how you tested it.
 11. If HubBox fails to load, the customer can still check out with home delivery.
 12. Referral code, start date, coupon and add-ons still reach the order alongside pickup.
 13. One pickup purchase creates exactly one HubBox order with correct values in the order's currency. A second run of the same trigger skips it.
-14. A renewal sends nothing to HubBox: HubBox Order Sync starts on `purchase.completed`, which renewals never fire.
+14. A pickup renewal creates exactly one HubBox order for the same collect point, through HubBox Renewal Sync, and the checkout order is not sent a second time. Run its fixtures, or a real sandbox renewal if the user approved one.
 15. Cancelling a pickup order removes it from HubBox once.
 16. A forced failure sends the alert to the alert email in the plugin settings.
 17. No secret appears in the browser bundle, the repository or the logs. Search the built client bundle for the client ID and secret values.

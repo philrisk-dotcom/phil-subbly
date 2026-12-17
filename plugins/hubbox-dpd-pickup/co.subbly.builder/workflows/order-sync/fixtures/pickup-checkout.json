@@ -286,14 +286,46 @@
           "rules": {},
           "metaobjectId": null,
           "values": null
+        },
+        {
+          "id": 41,
+          "name": "HubBox collect point ID",
+          "slug": "hubbox_collect_point_id",
+          "description": null,
+          "unit": null,
+          "dataType": "single_line_string",
+          "preset": false,
+          "multiple": false,
+          "accessLevel": "storefront",
+          "saveBehavior": "subscription",
+          "editable": false,
+          "rules": {},
+          "metaobjectId": null,
+          "values": null
+        },
+        {
+          "id": 45,
+          "name": "HubBox DPD shop ID",
+          "slug": "hubbox_dpd_shop_id",
+          "description": null,
+          "unit": null,
+          "dataType": "single_line_string",
+          "preset": false,
+          "multiple": false,
+          "accessLevel": "storefront",
+          "saveBehavior": "subscription",
+          "editable": false,
+          "rules": {},
+          "metaobjectId": null,
+          "values": null
         }
       ],
       "pagination": {
         "currentPage": 1,
         "lastPage": 1,
-        "total": 2,
+        "total": 4,
         "from": 1,
-        "to": 2
+        "to": 4
       }
     },
     "create_order": {

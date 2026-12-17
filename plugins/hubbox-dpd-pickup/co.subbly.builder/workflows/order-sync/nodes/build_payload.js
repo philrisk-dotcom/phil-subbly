@@ -43,6 +43,12 @@ export const run = async (results, ctx) => {
   const postalCode = text(address.zip, null)
   if (!postalCode) throw new TerminalError(`Order ${primary.id} has no shipping postcode`)
 
+  // Saved on the orders with the HubBox order ID, so renewals can find the
+  // point even when the subscription does not hold it.
+  const dpdShopId = metaValue(cart.metadata, 'hubbox_dpd_shop_id')
+    ?? orders.map((o) => metaValue(o.metadata, 'hubbox_dpd_shop_id')).find(Boolean)
+    ?? (/^S2S(\S+)$/i.exec(String(address.addressTwo ?? '').trim())?.[1] ?? null)
+
   const lineItems = []
   for (const order of orders) {
     for (const item of order.items ?? []) {
@@ -95,5 +101,5 @@ export const run = async (results, ctx) => {
   }
 
   console.log(`order ${primary.id}: ${lineItems.length} line items for collect point ${collectPointId}`)
-  return { send: true, body }
+  return { send: true, body, collectPointId, dpdShopId }
 }
