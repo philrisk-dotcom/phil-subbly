@@ -1,6 +1,6 @@
 ---
 name: hubbox-sync
-description: The HubBox DPD Pickup workflows. Use when a pickup order or renewal is missing in HubBox or has no hubbox_order_id; when a HubBox failure alert or missing-order digest arrives; when a customer's renewals should go to a different pickup point; when the user asks to re-send or cancel a pickup order in HubBox, connect HubBox status updates, switch HubBox to production, or switch pickup off.
+description: The HubBox DPD Pickup workflows. Use when a pickup order or renewal is missing in HubBox or has no hubbox_order_id; when a HubBox failure alert or missing-order digest arrives; when a customer's renewals should go to a different pickup point; when the user asks to re-send or cancel a pickup order in HubBox, set up optional parcel status updates (HubBox Console has no webhook setting), switch HubBox to production, or switch pickup off.
 ---
 
 # HubBox DPD Pickup workflows
@@ -13,7 +13,7 @@ The plugin ships five workflows. The agent can read and run them, but not edit t
 | HubBox Renewal Sync | `subbly.order.completed` (renewals only) | Sends one HubBox order per pickup renewal invoice to the saved pickup point, then saves the same four metafields on each renewal order |
 | HubBox Order Cancel | `subbly.order.cancelled` | Deletes the HubBox order once every linked Subbly order is cancelled, then tags them `hubbox-cancelled` |
 | HubBox Missing Order Check | Daily at 08:00, shop time | Emails the alert address a list of pickup orders, checkouts and renewals, from the last 8 days with no `hubbox_order_id` |
-| HubBox Status Updates | A webhook from HubBox | Tags the Subbly order with the HubBox parcel status, such as `hubbox: collected` |
+| HubBox Status Updates (optional, off by default) | A webhook, from whichever service sends parcel events | Tags the Subbly order with the parcel status, such as `hubbox: collected` |
 
 A pickup order is one whose `shippingMethodId` equals the pickup shipping method ID setting.
 
@@ -46,9 +46,17 @@ To move a customer's renewals to another pickup point, change the subscription's
 
 `create_order` never retries on its own. A request that timed out may still have reached HubBox, and a blind re-run would make a duplicate.
 
-## Connect HubBox status updates
+## Status updates (optional)
 
-HubBox Status Updates listens on its own webhook address, shown on its workflow page. Ask the user to add that address as a webhook in HubBox Console and enable the workflow. Then send one sandbox test event, read the run, and confirm the order got its status tag. If the run skipped with "no order reference" or "no status", show the user the received body: the workflow reads `externalId` (or `orderReference`, `reference`, `order.externalId`) and `status` (or `event`, `type`, `eventType`), and HubBox may name them differently. Done when one real event tagged one order.
+HubBox Status Updates is not needed for pickup to work. DPD emails the customer their collection pass, and every other workflow runs without it. It only adds a parcel status tag, such as `hubbox: collected`, to the Subbly order.
+
+HubBox Console has no webhook setting, and HubBox's docs say parcel tracking events come from the carrier, not from HubBox. So, only if the user wants status tags:
+
+1. **Ask HubBox first.** The user asks HubBox support whether they can send order status webhooks for their account. If they can, give them the webhook address shown on the workflow's page.
+2. **Otherwise the events come from DPD or a tracking platform** such as AfterShip or ShipStation, through that service's webhook settings. Its body will not use HubBox's field names and may identify the parcel by a tracking number instead of the Subbly order ID, so the workflow needs changing in a plugin release before it can read it. Tell the user that, rather than connecting it as it is.
+3. **Test once.** Enable the workflow, send one sandbox event, read the run, and confirm the order got its status tag. The workflow reads the Subbly order ID from `externalId` (or `orderReference`, `reference`, `order.externalId`) and the status from `status` (or `event`, `type`, `eventType`). If the run skipped with "no Subbly order reference" or "no status", show the user the body keys in its reason.
+
+Done when one real event tagged one order, or the user has decided to leave status updates off.
 
 ## Switch environments or switch off
 
