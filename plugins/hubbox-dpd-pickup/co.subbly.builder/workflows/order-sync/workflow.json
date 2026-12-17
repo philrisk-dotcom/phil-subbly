@@ -64,7 +64,11 @@
           "hubbox_order_id",
           "hubbox_linked_order_ids",
           "hubbox_collect_point_id",
-          "hubbox_dpd_shop_id"
+          "hubbox_dpd_shop_id",
+          "hubbox-order-id",
+          "hubbox-linked-order-ids",
+          "hubbox-collect-point-id",
+          "hubbox-dpd-shop-id"
         ],
         "perPage": 100
       }

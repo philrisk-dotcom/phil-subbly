@@ -2,8 +2,11 @@
 // hubbox_order_id. HubBox Order Sync sends checkouts and HubBox Renewal Sync
 // sends renewals, so every pickup order should have one.
 
+// Subbly makes a metafield's slug from its name, so a field may be
+// hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
+const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const hasHubboxId = (order) => (order.metadata ?? []).some((m) => m?.slug === 'hubbox_order_id' && m.values?.[0]?.value)
+const hasHubboxId = (order) => (order.metadata ?? []).some((m) => slugKey(m?.slug) === 'hubbox_order_id' && m.values?.[0]?.value)
 
 export const run = async (results) => {
   const { methodId } = results.window

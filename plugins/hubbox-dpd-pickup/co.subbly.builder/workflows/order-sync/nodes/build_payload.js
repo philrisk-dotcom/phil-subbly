@@ -6,6 +6,9 @@ import { TerminalError } from '@subbly/workflows'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const SKIP_ITEM_TYPES = new Set(['shipping', 'gift_card'])
+// Subbly makes a metafield's slug from its name, so a field may be
+// hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
+const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
 
 const pounds = (minor) => Math.max(0, Math.round(Number(minor ?? 0)) / 100)
 const text = (value, fallback) => {
@@ -13,7 +16,7 @@ const text = (value, fallback) => {
   return s || fallback
 }
 const metaValue = (metadata, slug) => {
-  const field = (metadata ?? []).find((m) => m?.slug === slug)
+  const field = (metadata ?? []).find((m) => slugKey(m?.slug) === slugKey(slug))
   const value = field?.values?.[0]?.value
   return value == null ? null : String(value).trim()
 }

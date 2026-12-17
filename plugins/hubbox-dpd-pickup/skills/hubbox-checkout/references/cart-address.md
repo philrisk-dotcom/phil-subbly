@@ -18,7 +18,7 @@ After the update, read the cart back. The shipping method must still be the pick
 
 ## The metadata
 
-Cart, order and subscription metadata can be replaced as a whole list on write. Read the existing metadata first, merge, and keep every key you did not create. Write these, in the project's existing naming style:
+Cart, order and subscription metadata can be replaced as a whole list on write. Read the existing metadata first, merge, and keep every key you did not create. Write these by metafield ID, looking each one up by slug. Subbly may have saved a slug with dashes (`hubbox-collect-point-id`) instead of underscores, so treat a dash and an underscore as the same when you look one up:
 
 | Metafield | Value |
 |---|---|
