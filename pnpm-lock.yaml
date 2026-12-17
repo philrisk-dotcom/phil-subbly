@@ -15,8 +15,8 @@ importers:
         specifier: ^8.0.3
         version: 8.0.3
       '@subbly/plugins-cli':
-        specifier: ~0.0.3
-        version: 0.0.3
+        specifier: ~0.0.6
+        version: 0.0.6
       eslint:
         specifier: ^10.8.1
         version: 10.16.0
@@ -259,13 +259,13 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@subbly/cli@0.0.2':
-    resolution: {integrity: sha512-yNo4gbJxE8jy7LTTv79qRinGdqBRfYBg5iPdCGh1qrEZqJqplwb1m+ECN5ENDA23JZAzvCfDZKnveIdXdyeKsQ==}
+  '@subbly/cli@0.0.4':
+    resolution: {integrity: sha512-mr4KpFFzSJli9TbqOXdsLWWhB0YxmmaE6cOQPWv311M6s6os3CkYEZgJrI3gredq2wCrnN9K9i3+r9ROoKvFag==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
-  '@subbly/plugins-cli@0.0.3':
-    resolution: {integrity: sha512-XbKByBg0YCRjDb4WvtvCEjiycWdXSTHzMmIyqYxaklyaf7T3rl+kHHSOvQhNS8y1ODNxvvnvRUCrG79VReWWrA==}
+  '@subbly/plugins-cli@0.0.6':
+    resolution: {integrity: sha512-SggA4ERBsc5D6AvdDFVNKWBK5BQ5c8PEoJ9JBwLnf5BAPuc08YrRJ843Nfb0fqK33Hh2Ds32jgoZKGUg8S9l3Q==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
@@ -896,13 +896,13 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@subbly/cli@0.0.2':
+  '@subbly/cli@0.0.4':
     dependencies:
       esbuild: 0.28.2
 
-  '@subbly/plugins-cli@0.0.3':
+  '@subbly/plugins-cli@0.0.6':
     dependencies:
-      '@subbly/cli': 0.0.2
+      '@subbly/cli': 0.0.4
 
   '@types/debug@4.1.13':
     dependencies:

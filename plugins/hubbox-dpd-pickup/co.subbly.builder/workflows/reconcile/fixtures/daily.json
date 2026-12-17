@@ -1,0 +1,11 @@
+{
+  "trigger": {
+    "scheduled_at": "2026-12-17T08:00:00.000Z",
+    "fired_at": "2026-12-17T08:00:01.000Z",
+    "timezone": "Europe/London",
+    "missed": 0
+  },
+  "pins": {
+    "send_digest": { "sent": true, "message_id": "test" }
+  }
+}

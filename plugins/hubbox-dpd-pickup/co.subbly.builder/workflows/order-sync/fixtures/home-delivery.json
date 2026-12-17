@@ -1,0 +1,134 @@
+{
+  "trigger": {
+    "id": "evt_01JFHUBBOXTEST0000000001",
+    "object": "event",
+    "type": "purchase.completed",
+    "apiVersion": "2026-10-01",
+    "createdAt": "2026-12-17T10:00:00Z",
+    "shopId": 1001,
+    "source": {
+      "channel": "storefront",
+      "requestId": null
+    },
+    "subject": {
+      "type": "cart",
+      "id": "7d3f0c8e-1a2b-4c5d-8e9f-0a1b2c3d4e5f",
+      "url": null
+    },
+    "entity": null,
+    "data": {
+      "id": "7d3f0c8e-1a2b-4c5d-8e9f-0a1b2c3d4e5f",
+      "status": "completed",
+      "shopId": 1001,
+      "customerId": 5501,
+      "customer": null,
+      "customerInfo": {
+        "firstName": "Sam",
+        "lastName": "Taylor",
+        "email": "sam@example.com",
+        "marketingConsent": false,
+        "tosConsentAt": "2026-12-17T09:59:00Z",
+        "externalId": null
+      },
+      "couponId": null,
+      "couponCode": null,
+      "giftCardId": null,
+      "giftCardCode": null,
+      "referralId": null,
+      "funnelId": null,
+      "onboardingTemplateId": null,
+      "currencyCode": "GBP",
+      "baseCurrencyCode": "GBP",
+      "shippingMethodId": 12345,
+      "shippingCarrierId": null,
+      "shippingCarrierService": null,
+      "shippingAddressId": 9001,
+      "shippingAddress": {
+        "firstName": "Sam",
+        "lastName": "Taylor",
+        "companyName": null,
+        "countryId": 826,
+        "countryCode": "GB",
+        "regionId": null,
+        "regionCode": null,
+        "addressOne": "3 Park Road",
+        "addressTwo": null,
+        "city": "Leeds",
+        "region": null,
+        "country": "United Kingdom",
+        "zip": "LS6 2AB",
+        "phone": "07700900123"
+      },
+      "pickupInfo": null,
+      "billingAddressId": 9002,
+      "billingAddress": {
+        "firstName": "Sam",
+        "lastName": "Taylor",
+        "companyName": null,
+        "countryId": 826,
+        "countryCode": "GB",
+        "regionId": null,
+        "regionCode": null,
+        "addressOne": "3 Park Road",
+        "addressTwo": null,
+        "city": "Leeds",
+        "region": null,
+        "country": "United Kingdom",
+        "zip": "LS6 2AB",
+        "phone": "07700900123"
+      },
+      "paymentMethodId": 7001,
+      "giftInfo": {
+        "message": null,
+        "startsAt": null,
+        "numberOfOrders": null,
+        "recipientEmail": null
+      },
+      "startsAt": null,
+      "items": [
+        {
+          "id": "c1a2b3c4-0000-4000-8000-000000000001",
+          "type": "subscription",
+          "productId": 301,
+          "productParentId": 300,
+          "bundleId": null,
+          "quantity": 1,
+          "description": "Broadband router",
+          "productName": "Broadband router",
+          "digital": false,
+          "addon": false,
+          "addonDuration": null,
+          "origin": null,
+          "options": null,
+          "amountOff": null,
+          "percentOff": null,
+          "giftCard": {
+            "customerEmail": null,
+            "customerName": null,
+            "message": null
+          },
+          "bundle": null,
+          "metadata": null,
+          "createdAt": "2026-12-17T09:50:00Z",
+          "updatedAt": "2026-12-17T09:59:00Z"
+        }
+      ],
+      "metadata": null,
+      "purchase": {
+        "invoiceId": 61001,
+        "subscriptionId": 51001,
+        "orderIds": [
+          808529
+        ],
+        "total": 2999
+      },
+      "completedAt": "2026-12-17T10:00:00Z",
+      "expiredAt": null,
+      "abandonedAt": null,
+      "restoredAt": null,
+      "createdAt": "2026-12-17T09:50:00Z",
+      "updatedAt": "2026-12-17T10:00:00Z"
+    }
+  },
+  "pins": {}
+}

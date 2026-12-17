@@ -1,0 +1,56 @@
+{
+  "name": "HubBox Missing Order Check",
+  "trigger": { "type": "core.schedule", "input": { "cron": "0 8 * * *" } },
+  "nodes": [
+    {
+      "id": "window",
+      "type": "code",
+      "file": "nodes/window.js",
+      "env": [
+        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID",
+        "PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL"
+      ]
+    },
+    {
+      "id": "orders",
+      "type": "subbly.order.list",
+      "input": {
+        "createdAt": { "expression": "{'gte': results.window.gte, 'lte': results.window.lte}" },
+        "statuses": ["awaiting_delivery", "shipped", "future_shipment"],
+        "perPage": 100,
+        "expand": ["subscription"]
+      },
+      "pages": true
+    },
+    {
+      "id": "find_missing",
+      "type": "code",
+      "file": "nodes/find_missing.js"
+    },
+    {
+      "id": "has_missing",
+      "type": "core.switch",
+      "cases": {
+        "send": { "expression": "results.find_missing.count > 0" },
+        "none": { "expression": "true" }
+      }
+    },
+    {
+      "id": "send_digest",
+      "type": "core.email.send",
+      "input": {
+        "kind": "transactional",
+        "to": { "expression": "results.window.alertTo" },
+        "subject": { "expression": "results.find_missing.subject" },
+        "html": { "expression": "results.find_missing.html" }
+      }
+    }
+  ],
+  "edges": [
+    { "from": "trigger", "to": "window" },
+    { "from": "window", "to": "orders" },
+    { "from": "orders", "to": "find_missing" },
+    { "from": "find_missing", "to": "has_missing" },
+    { "from": "has_missing", "to": "send_digest", "output": "send" }
+  ]
+}

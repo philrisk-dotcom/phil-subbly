@@ -1,0 +1,2 @@
+HubBox DPD Pickup: browser code and API routes in this project never call the HubBox Orders API and never read `PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID` or `__HUBBOX_CLIENT_SECRET`; the plugin's workflows own every HubBox server call.
+In a pickup address, address line 2 is exactly `S2S` plus the DPD shop ID (such as `S2SGB24944`). Keep it unchanged through every address lookup, validation, formatting or truncation step.

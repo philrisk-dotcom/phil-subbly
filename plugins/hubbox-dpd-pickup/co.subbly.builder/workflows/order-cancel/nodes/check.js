@@ -1,0 +1,31 @@
+// Decides whether this cancelled order has a HubBox order to remove. It never
+// throws, because the failure alert reads its output.
+
+const metaValue = (metadata, slug) => {
+  const value = (metadata ?? []).find((m) => m?.slug === slug)?.values?.[0]?.value
+  return value == null ? '' : String(value).trim()
+}
+
+export const run = async (results, ctx) => {
+  const order = results.trigger.data
+  const methodId = String(ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID ?? '').trim()
+  const env = ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT === 'production' ? 'production' : 'sandbox'
+  const alertTo = String(ctx.env.PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL ?? '').trim()
+
+  const orderId = Number(order.id)
+  const hubboxOrderId = metaValue(order.metadata, 'hubbox_order_id')
+  const linked = metaValue(order.metadata, 'hubbox_linked_order_ids')
+    .split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n > 0)
+  const groupIds = [...new Set([orderId, ...linked])].sort((a, b) => a - b)
+  const siblingIds = groupIds.filter((id) => id !== orderId)
+  const storeKey = `hubbox-cancel:v1:${env}:${hubboxOrderId}`
+  const base = { cancel: false, orderId, hubboxOrderId, groupIds, siblingIds, storeKey, env, alertTo }
+
+  if (!methodId || String(order.shippingMethodId ?? '') !== methodId) return { ...base, reason: 'Not a pickup order' }
+  if (!hubboxOrderId) return { ...base, reason: 'The order has no hubbox_order_id, so HubBox never received it' }
+  if ((order.tags ?? []).includes('hubbox-cancelled')) return { ...base, reason: 'Already cancelled in HubBox' }
+  if (await ctx.store.get(storeKey)) return { ...base, reason: `Already cancelled: ${storeKey}` }
+
+  console.log(`order ${orderId}: HubBox order ${hubboxOrderId}, group ${groupIds.join(',')}`)
+  return { ...base, cancel: true, reason: 'Pickup order with a HubBox order' }
+}

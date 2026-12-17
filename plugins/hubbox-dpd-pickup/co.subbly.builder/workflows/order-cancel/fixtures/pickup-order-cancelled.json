@@ -1,0 +1,181 @@
+{
+  "trigger": {
+    "id": "evt_01M5M88N2Y6STD3XYEZXB5HYW5",
+    "object": "event",
+    "type": "order.cancelled",
+    "apiVersion": "2026-09-01",
+    "createdAt": "2026-10-23T11:27:45.247Z",
+    "shopId": 1,
+    "source": {
+      "channel": "private_api",
+      "requestId": null
+    },
+    "subject": {
+      "type": "order",
+      "id": 808529,
+      "url": "/private/v1/orders/808529"
+    },
+    "entity": null,
+    "data": {
+      "id": 808529,
+      "subscriptionId": 1200000584,
+      "subscription": null,
+      "invoiceId": 26961,
+      "invoice": null,
+      "customerId": 54213,
+      "customer": null,
+      "productId": 19590,
+      "product": null,
+      "shippingAddressId": 54837,
+      "shippingAddress": null,
+      "billingAddress": null,
+      "paymentMethod": null,
+      "shippingMethodId": 37308,
+      "shippingMethod": null,
+      "transactionId": 25228,
+      "transaction": null,
+      "dueDate": "2026-10-23T07:50:15.000000Z",
+      "currencyCode": "USD",
+      "baseCurrencyCode": "USD",
+      "status": "cancelled",
+      "fulfillmentStatus": "unfulfilled",
+      "shippingCarrierId": null,
+      "shippingCarrier": null,
+      "shippingCarrierService": null,
+      "packageId": 1,
+      "carrier": null,
+      "carrierService": null,
+      "trackingNumber": null,
+      "unpaid": false,
+      "exchangeRate": 1,
+      "gift": null,
+      "total": 2000,
+      "subTotal": 2000,
+      "taxAmount": 0,
+      "taxRate": 0,
+      "applicationFee": 32,
+      "customsFee": 0,
+      "adjustment": 0,
+      "disputed": false,
+      "refunded": false,
+      "refundedAmount": 0,
+      "test": false,
+      "archived": false,
+      "items": [
+        {
+          "id": 208309,
+          "productId": 19590,
+          "product": null,
+          "subscriptionId": 1200000584,
+          "subscriptionItemId": 328,
+          "description": "Adhoc subscriptions",
+          "type": "product_subscription",
+          "amount": 1000,
+          "quantity": 1,
+          "active": true,
+          "survey": null,
+          "preferences": null,
+          "discountAmount": null,
+          "taxAmount": 0,
+          "taxRate": 0,
+          "taxId": null,
+          "taxGroupId": null,
+          "bundle": {
+            "items": []
+          },
+          "metadata": null,
+          "createdAt": "2026-10-23T07:50:15.000000Z",
+          "updatedAt": "2026-10-23T07:50:15.000000Z"
+        },
+        {
+          "id": 208310,
+          "productId": null,
+          "product": null,
+          "subscriptionId": 1200000584,
+          "subscriptionItemId": null,
+          "description": "Shipping Fee",
+          "type": "shipping",
+          "amount": 1000,
+          "quantity": 1,
+          "active": true,
+          "survey": null,
+          "preferences": null,
+          "discountAmount": null,
+          "taxAmount": 0,
+          "taxRate": 0,
+          "taxId": null,
+          "taxGroupId": null,
+          "bundle": {
+            "items": []
+          },
+          "metadata": null,
+          "createdAt": "2026-10-23T07:50:15.000000Z",
+          "updatedAt": "2026-10-23T07:50:15.000000Z"
+        }
+      ],
+      "tags": [],
+      "tagsMeta": [],
+      "metadata": [
+        {
+          "id": 43,
+          "name": "HubBox order ID",
+          "slug": "hubbox_order_id",
+          "description": null,
+          "unit": null,
+          "dataType": "single_line_string",
+          "preset": false,
+          "multiple": false,
+          "accessLevel": "private",
+          "saveBehavior": "customer",
+          "editable": true,
+          "variant": false,
+          "values": [
+            {
+              "id": 943,
+              "valueId": null,
+              "value": "b1c2d3e4-0000-4000-8000-00000000test",
+              "metadata": null
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "HubBox linked order IDs",
+          "slug": "hubbox_linked_order_ids",
+          "description": null,
+          "unit": null,
+          "dataType": "single_line_string",
+          "preset": false,
+          "multiple": false,
+          "accessLevel": "private",
+          "saveBehavior": "customer",
+          "editable": true,
+          "variant": false,
+          "values": [
+            {
+              "id": 944,
+              "valueId": null,
+              "value": "808529",
+              "metadata": null
+            }
+          ]
+        }
+      ],
+      "shippingItems": [],
+      "discounts": [],
+      "createdAt": "2026-10-23T07:50:15.000000Z",
+      "updatedAt": "2026-10-23T11:27:45.000000Z",
+      "trackingUrl": null
+    }
+  },
+  "pins": {
+    "delete_order": {
+      "status": "deleted"
+    },
+    "mark": [],
+    "send_alert": {
+      "sent": true,
+      "message_id": "test"
+    }
+  }
+}
