@@ -1,0 +1,207 @@
+{
+  "name": "HubBox Order Sync",
+  "trigger": {
+    "type": "subbly.purchase.completed"
+  },
+  "nodes": [
+    {
+      "id": "check",
+      "type": "code",
+      "file": "nodes/check.js",
+      "retries": 0,
+      "env": [
+        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID",
+        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT",
+        "PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL"
+      ]
+    },
+    {
+      "id": "route",
+      "type": "core.switch",
+      "cases": {
+        "send": {
+          "expression": "results.check.send == true"
+        },
+        "skip": {
+          "expression": "true"
+        }
+      }
+    },
+    {
+      "id": "get_orders",
+      "type": "core.loop",
+      "input": {
+        "items": {
+          "expression": "results.check.orderIds"
+        }
+      },
+      "body": {
+        "nodes": [
+          {
+            "id": "order",
+            "type": "subbly.order.get",
+            "input": {
+              "id": {
+                "expression": "iter.value"
+              },
+              "expand": [
+                "customer",
+                "shipping_address",
+                "shipping_method",
+                "items.product"
+              ]
+            }
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "metafields",
+      "type": "subbly.metafield.list",
+      "input": {
+        "slugs": [
+          "hubbox_order_id",
+          "hubbox_linked_order_ids"
+        ],
+        "perPage": 100
+      }
+    },
+    {
+      "id": "build_payload",
+      "type": "code",
+      "file": "nodes/build_payload.js",
+      "retries": 0,
+      "env": [
+        "PLUGIN_HUBBOX_DPD_PICKUP__BRAND"
+      ]
+    },
+    {
+      "id": "ready",
+      "type": "core.switch",
+      "cases": {
+        "send": {
+          "expression": "results.build_payload.send == true"
+        },
+        "skip": {
+          "expression": "true"
+        }
+      }
+    },
+    {
+      "id": "create_order",
+      "type": "code",
+      "file": "nodes/create_order.js",
+      "retries": 0,
+      "timeout": 60000,
+      "hosts": [
+        "v2.sandbox.api.hub-box.com",
+        "v2.api.hub-box.com"
+      ],
+      "env": [
+        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT",
+        "PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID",
+        "PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_SECRET"
+      ]
+    },
+    {
+      "id": "plan_metadata",
+      "type": "code",
+      "file": "nodes/plan_metadata.js",
+      "retries": 0
+    },
+    {
+      "id": "save_result",
+      "type": "core.loop",
+      "input": {
+        "items": {
+          "expression": "results.plan_metadata.updates"
+        }
+      },
+      "body": {
+        "nodes": [
+          {
+            "id": "update_order",
+            "type": "subbly.order.update",
+            "input": {
+              "id": {
+                "expression": "iter.value.id"
+              },
+              "metadata": {
+                "expression": "iter.value.metadata"
+              }
+            }
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "clear_marker",
+      "type": "code",
+      "file": "nodes/clear_marker.js",
+      "retries": 0
+    },
+    {
+      "id": "send_alert",
+      "type": "core.email.send",
+      "input": {
+        "kind": "transactional",
+        "to": {
+          "expression": "results.check.alertTo"
+        },
+        "subject": {
+          "expression": "'HubBox order sync failed for Subbly order ' + string(results.check.primaryOrderId)"
+        },
+        "html": {
+          "expression": "'<!doctype html><html><body style=\"font-family:Arial,sans-serif;font-size:14px;color:#222\"><h2 style=\"font-size:18px\">HubBox order sync failed</h2><p>Subbly order: <b>' + string(results.check.primaryOrderId) + '</b></p>' + (has(results.create_order) ? '<p><b>HubBox already holds this order (HubBox ID ' + results.create_order.hubboxOrderId + ').</b> Only saving hubbox_order_id in Subbly failed. Do not send the order again: add hubbox_order_id to the Subbly order by hand, or fix the cause and re-run.</p>' : '<p><b>Before you re-run, check HubBox Console for an order with external ID ' + string(results.check.primaryOrderId) + '.</b> If the request reached HubBox before it failed, HubBox may already hold the order, and a re-run would create a duplicate.</p>') + '<p>Open HubBox Order Sync on the Workflows page and read the failed run for the step and the error message.</p></body></html>'"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "get_orders",
+      "output": "send"
+    },
+    {
+      "from": "get_orders",
+      "to": "metafields"
+    },
+    {
+      "from": "metafields",
+      "to": "build_payload"
+    },
+    {
+      "from": "build_payload",
+      "to": "ready"
+    },
+    {
+      "from": "ready",
+      "to": "create_order",
+      "output": "send"
+    },
+    {
+      "from": "create_order",
+      "to": "plan_metadata"
+    },
+    {
+      "from": "plan_metadata",
+      "to": "save_result"
+    },
+    {
+      "from": "save_result",
+      "to": "clear_marker"
+    }
+  ],
+  "onFailure": "send_alert"
+}

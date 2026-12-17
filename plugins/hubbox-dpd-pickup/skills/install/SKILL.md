@@ -1,0 +1,65 @@
+---
+name: install
+description: Set up HubBox DPD Pickup right after the user installs it. Use only in the setup chat of this plugin.
+---
+
+# Set up HubBox DPD Pickup
+
+Lead the user through these steps in order, one at a time. Each step ending in **Stop** waits for the user's reply before the next one. Build and test against HubBox sandbox. Publish the site, enable a workflow or switch to production only when step 7 says so and the user has approved it.
+
+The plugin's settings reach the project as these variables. Read them, and never print the two secret values:
+
+| Setting | Variable |
+|---|---|
+| Environment (`sandbox` or `production`) | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT` |
+| Pickup on or off (`true` or `false`) | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENABLED` |
+| Pickup shipping method ID | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID` |
+| HubBox widget config ID | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__CONFIG_ID` |
+| Brand, alert email | `PLUGIN_HUBBOX_DPD_PICKUP__BRAND`, `PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL` |
+| HubBox client ID and secret (secret) | `PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID`, `PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_SECRET` |
+
+When a setting is empty or wrong, tell the user to change it in the plugin's settings. Never ask for a secret in chat.
+
+## Steps
+
+1. **Check the project.** Change nothing yet. Answer each point from the code and the Subbly API, and say plainly where you cannot:
+   - Does this project host the checkout page itself, or redirect to a checkout on another domain? If it redirects, stop here: pickup belongs only in the project that hosts the checkout.
+   - Look up the pickup shipping method ID in Subbly: its name, price, countries and whether it is live. Confirm it is the `shippingMethodId` the cart uses, not a shipping option ID. If it is an option ID, give the matching `shippingMethodId`.
+   - The exact shipping address fields Subbly accepts, including whether there is a company field, and any length limits.
+   - Whether cart metadata reaches the order, the subscription or both, and whether the metafields must exist first.
+   - Whether changing the cart's shipping address resets the shipping method, recalculates the price or overwrites the customer's saved address.
+   - Whether the subscription keeps the first order's shipping address and method for renewals. If it does, renewals will ship to the pickup shop with the `S2S` line but will never reach HubBox, because the order sync sends checkout orders only. Say this plainly.
+   - Which express payments are on (Apple Pay, Google Pay, PayPal), and whether they can replace the shipping address.
+
+   Done when every point has an answer or a stated gap. **Stop**: give the findings and anything that changes the plan.
+
+2. **Create the metafields.** Read the shop's metafields first and create only the missing ones. Each is a single-line string unless noted:
+   - Written by the checkout, storefront access, saved to the subscription: `hubbox_pickup` (boolean), `hubbox_collect_point_id`, `hubbox_dpd_shop_id`, `hubbox_point_name`, `hubbox_network`, `hubbox_home_address` (json).
+   - Written by the workflows, private access: `hubbox_order_id`, `hubbox_linked_order_ids`.
+
+   Done when all eight exist with these slugs. The order sync fails with an alert if either workflow metafield is missing.
+
+3. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
+
+4. **Check the workflows.** The plugin ships four workflows, all switched off. Say what each does, in one line each:
+   - **HubBox Order Sync** sends each completed pickup checkout to HubBox once and saves the HubBox order ID on the Subbly orders. Renewals never fire it.
+   - **HubBox Order Cancel** removes the HubBox order when its Subbly orders are all cancelled.
+   - **HubBox Missing Order Check** emails a daily digest of pickup orders from the last 8 days that have no HubBox order ID.
+   - **HubBox Status Updates** receives HubBox parcel events on its own webhook address and tags the Subbly order with the status, such as `hubbox: collected`.
+
+   Run each with its fixtures, which pin every HubBox call, Subbly write and email. Done when each fixture run succeeds and the home-delivery fixture skips at the first switch.
+
+5. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201 and that the order now holds `hubbox_order_id`. Cancel that order and confirm HubBox Order Cancel removed it once. Then connect status updates as the `hubbox-sync` skill says, if the user's HubBox account sends webhooks. Done when each is confirmed or the failure is reported with its run.
+
+6. **Acceptance checks.** Load the `hubbox-checkout` skill's `references/acceptance.md` and report pass or fail for each check. **Stop**: send the results and wait for the user's approval to go live.
+
+7. **Go live, only after the user approves.**
+   1. Ask the user to change the plugin settings to the production config ID, client ID and secret, and to set the environment to `production`.
+   2. Enable the workflows **before** publishing the checkout, so the first pickup order is not missed. If HubBox Status Updates is connected, update its webhook in HubBox Console to the production account.
+   3. Ask the user to set pickup to `true`, then publish.
+   4. Read the workflows back and confirm each one in use is enabled and on the current version.
+   5. Tell the user the quick switch-off: set pickup to `false` in the plugin settings, which hides the pickup method at checkout. The workflows can stay on.
+
+   Done when the user has the switch-off instructions.
+
+Finish with a short plain-English summary: what changed, which files were added, the alert address in the settings, and anything still open.

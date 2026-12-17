@@ -1,0 +1,107 @@
+{
+  "name": "HubBox Order Cancel",
+  "trigger": { "type": "subbly.order.cancelled" },
+  "nodes": [
+    {
+      "id": "check",
+      "type": "code",
+      "file": "nodes/check.js",
+      "retries": 0,
+      "env": [
+        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID",
+        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT",
+        "PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL"
+      ]
+    },
+    {
+      "id": "route",
+      "type": "core.switch",
+      "cases": {
+        "cancel": { "expression": "results.check.cancel == true" },
+        "skip": { "expression": "true" }
+      }
+    },
+    {
+      "id": "siblings",
+      "type": "core.loop",
+      "input": { "items": { "expression": "results.check.siblingIds" } },
+      "body": {
+        "nodes": [
+          { "id": "sibling", "type": "subbly.order.get", "input": { "id": { "expression": "iter.value" } } }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "decide",
+      "type": "code",
+      "file": "nodes/decide.js",
+      "retries": 0
+    },
+    {
+      "id": "ready",
+      "type": "core.switch",
+      "cases": {
+        "delete": { "expression": "results.decide.delete == true" },
+        "skip": { "expression": "true" }
+      }
+    },
+    {
+      "id": "delete_order",
+      "type": "code",
+      "file": "nodes/delete_order.js",
+      "retries": 0,
+      "timeout": 60000,
+      "hosts": ["v2.sandbox.api.hub-box.com", "v2.api.hub-box.com"],
+      "env": [
+        "PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID",
+        "PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_SECRET"
+      ]
+    },
+    {
+      "id": "mark",
+      "type": "core.loop",
+      "input": { "items": { "expression": "results.check.groupIds" } },
+      "body": {
+        "nodes": [
+          {
+            "id": "tag_order",
+            "type": "subbly.order.update",
+            "input": {
+              "id": { "expression": "iter.value" },
+              "tags": { "create": [{ "value": "hubbox-cancelled" }] }
+            }
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "clear_marker",
+      "type": "code",
+      "file": "nodes/clear_marker.js",
+      "retries": 0
+    },
+    {
+      "id": "send_alert",
+      "type": "core.email.send",
+      "input": {
+        "kind": "transactional",
+        "to": { "expression": "results.check.alertTo" },
+        "subject": { "expression": "'HubBox order cancel failed for Subbly order ' + string(results.check.orderId)" },
+        "html": { "expression": "'<!doctype html><html><body style=\"font-family:Arial,sans-serif;font-size:14px;color:#222\"><h2 style=\"font-size:18px\">HubBox order cancel failed</h2><p>Subbly order: <b>' + string(results.check.orderId) + '</b><br>HubBox order: <b>' + results.check.hubboxOrderId + '</b></p>' + (has(results.delete_order) ? '<p><b>HubBox has already removed this order.</b> Only tagging the Subbly orders hubbox-cancelled failed. Do not delete it again.</p>' : '<p><b>Check HubBox Console for this order before you re-run.</b> If it is still there, delete it in HubBox Console or re-run the workflow. If it is gone, nothing more is needed.</p>') + '<p>Open HubBox Order Cancel on the Workflows page and read the failed run for the step and the error message.</p></body></html>'" }
+      }
+    }
+  ],
+  "edges": [
+    { "from": "trigger", "to": "check" },
+    { "from": "check", "to": "route" },
+    { "from": "route", "to": "siblings", "output": "cancel" },
+    { "from": "siblings", "to": "decide" },
+    { "from": "decide", "to": "ready" },
+    { "from": "ready", "to": "delete_order", "output": "delete" },
+    { "from": "delete_order", "to": "mark" },
+    { "from": "mark", "to": "clear_marker" }
+  ],
+  "onFailure": "send_alert"
+}

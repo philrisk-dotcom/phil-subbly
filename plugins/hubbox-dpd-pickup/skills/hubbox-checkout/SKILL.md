@@ -1,0 +1,31 @@
+---
+name: hubbox-checkout
+description: HubBox DPD Pickup in the custom checkout. Use when building or changing the pickup point map, the pickup shipping method, the saved pickup address or the payment guard; when a pickup point does not save or the S2S address line is wrong; when the user asks to restyle or fix pickup at checkout.
+---
+
+# HubBox pickup in the checkout
+
+The customer picks a DPD Pickup shop in HubBox's own map, inside the checkout. The checkout saves that shop as the cart's shipping address, through the checkout's existing cart update method. Everything server-side with HubBox is the plugin's workflows' job, not the checkout's.
+
+Keep the rest of the checkout working exactly as now: home delivery, coupons, referral code, subscription start date, add-ons, login and OTP, terms acceptance, analytics and conversion events.
+
+## Steps
+
+1. **Load the SDK in the browser, on the checkout only.** Load HubBox's pinned CDN builds, never during server rendering: `https://cdn.hub-box.com/single-widget-manager/2.7.0/single-widget-manager.min.js` (exposes `window.SingleWidgetManager`) and `https://cdn.hub-box.com/web-components/3.25.4/index.js` (as `type="module"`). If the site has a Content Security Policy, allow the HubBox frame, API and CDN domains. Done when `window.SingleWidgetManager` exists on the checkout and on no other page.
+2. **Gate the pickup method.** Keep the pickup shipping method in the normal list. Keep its ID in one constant read from `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID`, and compare IDs as strings. When `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENABLED` is not `true`, hide the method so nobody can choose pickup without a point. Done when the method shows only while the switch is `true`.
+3. **Open the map and handle its events**, as [references/widget.md](references/widget.md) says. Done when choosing the method opens the map at the customer's postcode and a confirmed point reaches your save handler.
+4. **Save the point to the cart**, as [references/cart-address.md](references/cart-address.md) says. Done when the cart holds the pickup address with the exact `S2S` line, all six `hubbox_` metafields, and the pickup method at its original price.
+5. **Show the chosen point.** Show its name, address and opening hours, and a "Change pickup point" link. Use `<hubbox-pickup-confirmation-modern>` if it suits the design, otherwise build one that matches the checkout. Hours arrive as `openingHours`, so map them if the component expects `openingTimes`. Say: "DPD will email you when your order is ready to collect. Please collect it within 7 days." Hide or lock the delivery address fields while pickup is active. Done when the confirmation shows after a refresh, a back-button press and a login.
+6. **Guard payment.** Block payment while the pickup method is selected without a complete, saved point, in the browser **and** on the server just before payment, with the message "Please choose a pickup point to continue." Disable payment while a save is in progress, and on a failed save show an error and do not show the point as confirmed. An express payment must not replace the pickup address; if that cannot be guaranteed, hide express payments while pickup is selected. Done when payment is refused with the browser check bypassed.
+7. **Match the design.** Use the checkout's fonts, colours, buttons and spacing. It works at 360px wide, by keyboard and with a screen reader. Focus moves into the modal when it opens and back when it closes, and Escape closes it. Done when each of these holds in the preview.
+
+## Changing their mind
+
+- **Another shipping method chosen:** restore the home address, remove only the `hubbox_` metadata, and hide the confirmation.
+- **Modal closed with no point saved:** keep the pickup method selected, show "Choose a pickup point" and block payment.
+- **Modal closed with a point saved:** keep that point.
+- **Pickup already selected on load with no point saved:** show a "Choose a pickup point" button. Leave the modal closed until the customer presses it.
+
+## When something does not match
+
+If a field, an event or an API behaviour differs from these references, tell the user what you found. Do not invent a field. Acceptance checks for the finished work: [references/acceptance.md](references/acceptance.md).

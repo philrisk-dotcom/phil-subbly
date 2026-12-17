@@ -1,0 +1,80 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hubbox-dpd-pickup",
+  "description": "Lets customers choose a DPD Pickup shop at checkout with the HubBox map, delivers the order there, and keeps HubBox in step through workflows that send each pickup order, cancel it, and flag any that failed to sync.",
+  "keywords": ["hubbox", "dpd", "pickup", "click and collect", "checkout", "shipping"],
+  "extensions": {
+    "co.subbly.builder": {
+      "displayName": "HubBox DPD Pickup",
+      "setup": true,
+      "fields": [
+        {
+          "key": "ENVIRONMENT",
+          "label": "HubBox environment",
+          "description": "Start with sandbox. Switch to production only after the setup chat's tests pass, and change the config ID, client ID and secret at the same time.",
+          "type": "select",
+          "options": ["sandbox", "production"],
+          "required": true,
+          "public": true
+        },
+        {
+          "key": "ENABLED",
+          "label": "Pickup at checkout",
+          "description": "Off hides the pickup shipping method in the checkout. Use it to switch pickup off quickly.",
+          "type": "select",
+          "options": ["true", "false"],
+          "required": true,
+          "public": true
+        },
+        {
+          "key": "SHIPPING_METHOD_ID",
+          "label": "Pickup shipping method ID",
+          "description": "The Subbly shippingMethodId of your DPD Pickup method, as the cart uses it (not a shipping option ID).",
+          "type": "text",
+          "required": true,
+          "public": true,
+          "pattern": "[0-9]+"
+        },
+        {
+          "key": "CONFIG_ID",
+          "label": "HubBox widget config ID",
+          "description": "From HubBox. Sandbox and production have different config IDs.",
+          "type": "text",
+          "required": true,
+          "public": true
+        },
+        {
+          "key": "HUBBOX_CLIENT_ID",
+          "label": "HubBox client ID",
+          "description": "HubBox Orders API client ID for the environment selected above. Tokens do not work across environments.",
+          "type": "text",
+          "required": true,
+          "secret": true
+        },
+        {
+          "key": "HUBBOX_CLIENT_SECRET",
+          "label": "HubBox client secret",
+          "description": "HubBox Orders API client secret for the environment selected above.",
+          "type": "text",
+          "required": true,
+          "secret": true
+        },
+        {
+          "key": "BRAND",
+          "label": "Brand name",
+          "description": "Sent to HubBox as the brand of each line item, for example your shop name.",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "ALERT_EMAIL",
+          "label": "Failure alert email",
+          "description": "Where workflow failure alerts and the daily missing-order digest go.",
+          "type": "text",
+          "required": true,
+          "pattern": "[^\\s@]+@[^\\s@]+\\.[^\\s@]+"
+        }
+      ]
+    }
+  }
+}
