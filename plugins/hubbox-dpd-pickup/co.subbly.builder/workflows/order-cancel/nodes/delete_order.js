@@ -14,9 +14,16 @@ const getToken = async (base, clientId, clientSecret) => {
   for (let attempt = 1; attempt <= 4; attempt++) {
     let res
     try {
-      res = await fetch(`${base}/oauth/token?grant_type=client_credentials`, {
+      // HubBox's docs show grant_type in the URL, but the endpoint answers that
+      // with 400 invalid_request: it must be a form body.
+      res = await fetch(`${base}/oauth/token`, {
         method: 'POST',
-        headers: { authorization: `Basic ${auth}`, accept: 'application/json' },
+        headers: {
+          authorization: `Basic ${auth}`,
+          accept: 'application/json',
+          'content-type': 'application/x-www-form-urlencoded',
+        },
+        body: 'grant_type=client_credentials',
       })
     } catch (err) {
       last = `network error: ${err?.message ?? err}`
@@ -27,9 +34,14 @@ const getToken = async (base, clientId, clientSecret) => {
       if (json?.access_token) return json.access_token
       throw new TerminalError('HubBox token response had no access_token')
     }
-    last = `HTTP ${res.status}`
+    // HubBox's error body holds only a code and a message, never the secret.
+    const reason = await res.json().then((j) => [j?.error, j?.message].filter(Boolean).join(': '), () => '')
+    last = `HTTP ${res.status}${reason ? `, ${reason}` : ''}`
     if (![408, 429].includes(res.status) && res.status < 500) {
-      throw new TerminalError(`HubBox refused the token request (${last}). Check the client ID and secret match the selected environment.`)
+      const hint = res.status === 401
+        ? 'HubBox did not accept the client ID and secret. Check they are an API credential for the selected environment (sandbox or production).'
+        : 'HubBox rejected the request itself, not the credentials.'
+      throw new TerminalError(`HubBox refused the token request (${last}). ${hint}`)
     }
     await new Promise((r) => setTimeout(r, attempt * 1000))
   }
