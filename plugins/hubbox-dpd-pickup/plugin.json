@@ -32,43 +32,6 @@
           "type": "text",
           "required": true,
           "secret": true
-        },
-        {
-          "key": "ENVIRONMENT",
-          "label": "HubBox environment",
-          "description": "Which HubBox system your client ID and secret belong to. When you switch to production, change the client ID and secret at the same time. Leave this blank: the setup chat helps you fill it in.",
-          "type": "select",
-          "options": ["sandbox", "production"],
-          "public": true
-        },
-        {
-          "key": "SHIPPING_METHOD_ID",
-          "label": "Pickup shipping method ID",
-          "description": "The Subbly shippingMethodId of your DPD Pickup method, as the cart uses it (not a shipping option ID). Leave this blank: the setup chat helps you fill it in.",
-          "type": "text",
-          "public": true,
-          "pattern": "[0-9]+"
-        },
-        {
-          "key": "BRAND",
-          "label": "Brand name",
-          "description": "Sent to HubBox as the brand of each line item, for example your shop name. Leave this blank: the setup chat helps you fill it in.",
-          "type": "text"
-        },
-        {
-          "key": "ALERT_EMAIL",
-          "label": "Failure alert email",
-          "description": "Where workflow failure alerts and the daily missing-order digest go. Leave this blank: the setup chat helps you fill it in.",
-          "type": "text",
-          "pattern": "[^\\s@]+@[^\\s@]+\\.[^\\s@]+"
-        },
-        {
-          "key": "ENABLED",
-          "label": "Pickup at checkout",
-          "description": "Pickup shows at checkout only when this is true. Set it to false to switch pickup off quickly. Leave this blank: the setup chat helps you fill it in.",
-          "type": "select",
-          "options": ["true", "false"],
-          "public": true
         }
       ]
     }

@@ -2,12 +2,14 @@
 // had time to run. A closed window keeps the pages stable on a re-run.
 const fmt = (d) => d.toISOString().slice(0, 19)
 
-export const run = async (results, ctx) => {
+export const run = async (results) => {
+  // The shop's hubbox_settings record, which the setup chat writes.
+  const settings = results.settings?.fields ?? {}
   const now = new Date(results.trigger.fired_at ?? Date.now())
   return {
     gte: fmt(new Date(now.getTime() - 8 * 24 * 3600 * 1000)),
     lte: fmt(new Date(now.getTime() - 3600 * 1000)),
-    methodId: String(ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID ?? '').trim(),
-    alertTo: String(ctx.env.PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL ?? '').trim(),
+    methodId: String(settings.shipping_method_id ?? '').trim(),
+    alertTo: String(settings.alert_email ?? '').trim(),
   }
 }

@@ -98,5 +98,20 @@
       "updatedAt": null
     }
   },
-  "pins": {}
+  "pins": {
+    "settings": {
+      "id": 501,
+      "metaobjectKey": "hubbox_settings",
+      "handle": "settings",
+      "name": "HubBox settings",
+      "fields": {
+        "environment": "sandbox",
+        "shipping_method_id": "37308",
+        "brand": "Example Shop",
+        "alert_email": "alerts@example.com"
+      },
+      "createdAt": "2026-12-01T09:00:00Z",
+      "updatedAt": "2026-12-01T09:00:00Z"
+    }
+  }
 }

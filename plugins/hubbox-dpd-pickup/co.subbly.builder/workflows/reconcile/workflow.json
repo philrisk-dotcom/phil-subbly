@@ -3,13 +3,14 @@
   "trigger": { "type": "core.schedule", "input": { "cron": "0 8 * * *" } },
   "nodes": [
     {
+      "id": "settings",
+      "type": "subbly.metaobject.entry.get",
+      "input": { "metaobjectKey": "hubbox_settings", "handle": "settings" }
+    },
+    {
       "id": "window",
       "type": "code",
-      "file": "nodes/window.js",
-      "env": [
-        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID",
-        "PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL"
-      ]
+      "file": "nodes/window.js"
     },
     {
       "id": "orders",
@@ -46,7 +47,8 @@
     }
   ],
   "edges": [
-    { "from": "trigger", "to": "window" },
+    { "from": "trigger", "to": "settings" },
+    { "from": "settings", "to": "window" },
     { "from": "window", "to": "orders" },
     { "from": "orders", "to": "find_missing" },
     { "from": "find_missing", "to": "has_missing" },

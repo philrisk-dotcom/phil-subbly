@@ -11,9 +11,11 @@ const metaValue = (metadata, slug) => {
 
 export const run = async (results, ctx) => {
   const order = results.trigger.data
-  const methodId = String(ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID ?? '').trim()
-  const env = ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT === 'production' ? 'production' : 'sandbox'
-  const alertTo = String(ctx.env.PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL ?? '').trim()
+  // The shop's hubbox_settings record, which the setup chat writes.
+  const settings = results.settings?.fields ?? {}
+  const methodId = String(settings.shipping_method_id ?? '').trim()
+  const env = settings.environment === 'production' ? 'production' : 'sandbox'
+  const alertTo = String(settings.alert_email ?? '').trim()
 
   const orderId = Number(order.id)
   const hubboxOrderId = metaValue(order.metadata, 'hubbox_order_id')

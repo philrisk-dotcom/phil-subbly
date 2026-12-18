@@ -7,18 +7,17 @@ description: Set up HubBox DPD Pickup right after the user installs it. Use only
 
 Lead the user through these steps in order, one at a time. Each step ending in **Stop** waits for the user's reply before the next one. Build and test against HubBox sandbox. Publish the site, enable a workflow or switch to production only when step 8 says so and the user has approved it.
 
-The plugin's settings reach the project as these variables. Read them, and never print the two secret values:
+The settings live in three places:
 
-| Setting | Variable |
-|---|---|
-| Environment (`sandbox` or `production`) | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT` |
-| Pickup on or off (`true` or `false`) | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENABLED` |
-| Pickup shipping method ID | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID` |
-| HubBox widget config ID | `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__CONFIG_ID` |
-| Brand, alert email | `PLUGIN_HUBBOX_DPD_PICKUP__BRAND`, `PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL` |
-| HubBox client ID and secret (secret) | `PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID`, `PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_SECRET` |
+| Where | Holds | Read by |
+|---|---|---|
+| The plugin's settings, filled in on the install form | Widget config ID (`NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__CONFIG_ID`), client ID and client secret (`PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID`, `PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_SECRET`) | The checkout reads the config ID, the workflows read the other two |
+| The shop's `hubbox_settings` record, which you create in step 1 | Environment, pickup shipping method ID, brand, alert email | The workflows |
+| The project's HubBox settings file, which you create in step 4 | Environment, pickup shipping method ID, pickup on or off | The checkout |
 
-When a setting is empty or wrong, tell the user to change it in the plugin's settings. Never ask for a secret in chat.
+The environment and the shipping method ID are in both the record and the file. Change them in both at once: if they differ, the checkout and the workflows talk to different HubBox systems.
+
+Never print the client ID or secret, and never ask for a secret in chat. When one of the three install-form values is wrong, tell the user to change it in the plugin's settings.
 
 HubBox keeps sandbox and production apart, each with its own API Client v2 credentials under Setup, Credentials Management: sandbox at `https://sandbox.console.hub-box.com`, production at `https://console.hub-box.com`. A 401 `unauthorized_client` from a workflow usually means the client ID and secret belong to the other one. NPM credentials are not used here.
 
@@ -26,17 +25,20 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
 
 1. **Settle the remaining settings.** First check that this project hosts the checkout page itself. If it redirects to a checkout on another domain, stop here: pickup belongs only in the project that hosts the checkout.
 
-   The install form requires only the widget config ID, client ID and client secret. Read the other five variables and deal only with the empty ones. Look each answer up first, then ask one question at a time, offering what you found for the user to confirm or correct:
+   The install form asks only for the widget config ID, client ID and client secret, so the rest is asked here. If the shop already has the `hubbox_settings` record, read it and ask only about what is missing or wrong. Look each answer up first, then ask one question at a time, offering what you found for the user to confirm or correct:
    - **Environment:** ask which HubBox console the client ID and secret were created in. Setup tests in sandbox, so the value is `sandbox`. If they came from the production console, ask the user to create a sandbox credential and put it in the plugin's settings before you go on.
-   - **Pickup shipping method ID:** ask whether the shop already has a shipping method for DPD Pickup. If yes, list its shipping methods by name and price, let the user pick, and look the ID up yourself: never ask the user to find one. If no, create it as [Creating the shipping method](#creating-the-shipping-method) says. Either way, save the `shippingMethodId` the cart uses, not the shipping option ID.
-   - **Brand name:** suggest the shop's name.
-   - **Failure alert email:** suggest the shop's contact email.
-   - **Pickup at checkout:** do not ask. The value is `true`, because the preview shows pickup only then, and say that customers see nothing until the site is published in step 8.
+   - **Pickup shipping method:** ask whether the shop already has a shipping method for DPD Pickup. If yes, list its shipping methods by name and price, let the user pick, and look the ID up yourself: never ask the user to find one. If no, create it as [Creating the shipping method](#creating-the-shipping-method) says. Either way, use the `shippingMethodId` the cart uses, not the shipping option ID.
+   - **Brand name:** HubBox gets it with each line item. Suggest the shop's name.
+   - **Failure alert email:** workflow failures and the daily missing-order check go there. Suggest the shop's contact email.
 
-   Then save them. If you have a tool that saves plugin settings, use it once the user confirms the list. Otherwise give the user one list of setting names and values to enter in the plugin's settings, because a project cannot change these variables itself. Never put a value in the code or an env file instead. Done when you have read all eight variables back and none is empty, without printing the two secret values; a saved change can take until the next sync to show. **Stop**: wait until the user says the settings are saved.
+   Once the user confirms the answers, save them in the shop as a metaobject with one entry. Create only what is missing, and update the entry if it exists:
+   - The metaobject: key `hubbox_settings`, name "HubBox settings", access level `private`, because the alert email must not reach the Storefront API. All four fields are `single_line_string` and required: `environment` (options `sandbox` and `production`), `shipping_method_id`, `brand`, `alert_email`.
+   - The entry: handle `settings`, name "HubBox settings", with the four values. The workflows read exactly this key and this handle, and every run fails without them.
+
+   Done when you have read the entry back and all four values are right. **Stop**: show the user the saved values.
 
 2. **Check the project.** Change nothing yet. Answer each point from the code and the Subbly API, and say plainly where you cannot:
-   - The pickup shipping method: its name, price, countries and whether it is live, and that the saved ID is the `shippingMethodId` the cart uses, not a shipping option ID.
+   - The pickup shipping method: its name, price, countries and whether it is live, and that the ID in the settings record is the `shippingMethodId` the cart uses, not a shipping option ID.
    - The exact shipping address fields Subbly accepts, including whether there is a company field, and any length limits.
    - Whether cart metadata reaches the order, the subscription or both, and whether the metafields must exist first.
    - Whether changing the cart's shipping address resets the shipping method, recalculates the price or overwrites the customer's saved address.
@@ -53,7 +55,7 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
 
    Done when each of the eight exists once, in either spelling. HubBox Order Sync fails with an alert if either workflow metafield is missing.
 
-4. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. If step 1 created the shipping method, publish it as Creating the shipping method says before you test. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
+4. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. Its HubBox settings file takes the environment and the shipping method ID from the record, and pickup starts switched on, because the preview shows pickup only then. Tell the user that customers see nothing until the site is published in step 8. If step 1 created the shipping method, publish it as Creating the shipping method says before you test. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
 
 5. **Check the workflows.** The plugin ships three workflows, all switched off on a new install. Say what each does, in one line each:
    - **HubBox Order Sync** sends each pickup order, from a checkout or a renewal, to HubBox once and saves the HubBox order ID and the pickup point on the Subbly orders. A renewal goes to the point saved on its order, its subscription or an earlier order. It alerts instead when the point is missing or does not match the order address.
@@ -67,15 +69,15 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
 7. **Acceptance checks.** Load the `hubbox-checkout` skill's `references/acceptance.md` and report pass or fail for each check. **Stop**: send the results and wait for the user's approval to go live.
 
 8. **Go live, only after the user approves.**
-   1. Ask the user to change the plugin settings to the production config ID, and to a client ID and secret created in the production console, and to set the environment to `production`.
+   1. Ask the user to change the plugin's settings to the production config ID, and to a client ID and secret created in the production console. Then set the environment to `production` in both the `hubbox_settings` record and the project's HubBox settings file, and read both back.
    2. Enable the workflows **before** publishing the checkout, so the first pickup order is not missed.
-   3. Confirm pickup is still `true` and publish the site. If you unpublished the pickup shipping method after testing, publish it again straight after the site.
+   3. Confirm pickup is still on in the HubBox settings file and publish the site. If you unpublished the pickup shipping method after testing, publish it again straight after the site.
    4. Read the workflows back and confirm each one in use is enabled and on the current version.
-   5. Tell the user the quick switch-off: set pickup to `false` in the plugin settings, which hides the pickup method at checkout. The workflows can stay on.
+   5. Tell the user the quick switch-off: ask in chat to turn HubBox pickup off, which sets it to `false` in the HubBox settings file, and publish. That hides the pickup method at checkout. The workflows can stay on. The brand and the alert email change in the `hubbox_settings` record, by asking in chat or in the Subbly dashboard.
 
    Done when the user has the switch-off instructions.
 
-Finish with a short plain-English summary: what changed, which files were added, the alert address in the settings, and anything still open.
+Finish with a short plain-English summary: what changed, which files were added, the alert address in the `hubbox_settings` record, and anything still open.
 
 ## Creating the shipping method
 

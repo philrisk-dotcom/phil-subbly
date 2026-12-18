@@ -5,15 +5,18 @@
   },
   "nodes": [
     {
+      "id": "settings",
+      "type": "subbly.metaobject.entry.get",
+      "input": {
+        "metaobjectKey": "hubbox_settings",
+        "handle": "settings"
+      }
+    },
+    {
       "id": "check",
       "type": "code",
       "file": "nodes/check.js",
-      "retries": 0,
-      "env": [
-        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID",
-        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT",
-        "PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL"
-      ]
+      "retries": 0
     },
     {
       "id": "route",
@@ -68,10 +71,7 @@
       "id": "build_payload",
       "type": "code",
       "file": "nodes/build_payload.js",
-      "retries": 0,
-      "env": [
-        "PLUGIN_HUBBOX_DPD_PICKUP__BRAND"
-      ]
+      "retries": 0
     },
     {
       "id": "ready",
@@ -96,7 +96,6 @@
         "v2.api.hub-box.com"
       ],
       "env": [
-        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT",
         "PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_ID",
         "PLUGIN_HUBBOX_DPD_PICKUP__HUBBOX_CLIENT_SECRET"
       ]
@@ -159,6 +158,10 @@
   "edges": [
     {
       "from": "trigger",
+      "to": "settings"
+    },
+    {
+      "from": "settings",
       "to": "check"
     },
     {
