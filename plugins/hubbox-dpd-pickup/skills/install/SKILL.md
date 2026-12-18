@@ -45,22 +45,21 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
 
 3. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
 
-4. **Check the workflows.** The plugin ships five workflows, all switched off. Say what each does, in one line each:
+4. **Check the workflows.** The plugin ships four workflows, all switched off. Say what each does, in one line each:
    - **HubBox Order Sync** sends each completed pickup checkout to HubBox once and saves the HubBox order ID and the pickup point on the Subbly orders.
    - **HubBox Renewal Sync** sends each pickup renewal to HubBox once, to the point saved on the subscription or an earlier order, and alerts instead when that point is missing or no longer matches the order address.
    - **HubBox Order Cancel** removes the HubBox order when its Subbly orders are all cancelled.
    - **HubBox Missing Order Check** emails a daily digest of pickup orders, checkouts and renewals, from the last 8 days that have no HubBox order ID.
-   - **HubBox Status Updates** is optional and stays off. It tags the Subbly order with a parcel status, such as `hubbox: collected`, from events posted to its own webhook address. HubBox Console has no webhook setting, so never send the user looking for one. Parcel events come from the carrier or a tracking platform, or from HubBox only if its support team can send them.
 
    Run each with its fixtures, which pin every HubBox call, Subbly write and email. Done when each fixture run succeeds, the home-delivery fixture skips at the first switch, and Renewal Sync's checkout-order fixture skips at `ready`.
 
-5. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync and HubBox Renewal Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201, that the order now holds `hubbox_order_id`, `hubbox_collect_point_id` and `hubbox_dpd_shop_id`, that the subscription holds `hubbox_collect_point_id`, and that Renewal Sync skipped the checkout order. If the user approves a test renewal, which charges the test payment method, bring the subscription's next payment date forward and confirm the renewal order reaches HubBox with the same collect point. Cancel that order and confirm HubBox Order Cancel removed it once. Leave HubBox Status Updates off. Done when each is confirmed or the failure is reported with its run.
+5. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync and HubBox Renewal Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201, that the order now holds `hubbox_order_id`, `hubbox_collect_point_id` and `hubbox_dpd_shop_id`, that the subscription holds `hubbox_collect_point_id`, and that Renewal Sync skipped the checkout order. If the user approves a test renewal, which charges the test payment method, bring the subscription's next payment date forward and confirm the renewal order reaches HubBox with the same collect point. Cancel that order and confirm HubBox Order Cancel removed it once. Done when each is confirmed or the failure is reported with its run.
 
 6. **Acceptance checks.** Load the `hubbox-checkout` skill's `references/acceptance.md` and report pass or fail for each check. **Stop**: send the results and wait for the user's approval to go live.
 
 7. **Go live, only after the user approves.**
    1. Ask the user to change the plugin settings to the production config ID, and to a client ID and secret created in the production console, and to set the environment to `production`.
-   2. Enable the workflows **before** publishing the checkout, so the first pickup order is not missed. If HubBox Status Updates is connected, ask whoever sends its events, HubBox or a tracking service, to send production events to it.
+   2. Enable the workflows **before** publishing the checkout, so the first pickup order is not missed.
    3. Ask the user to set pickup to `true`, then publish.
    4. Read the workflows back and confirm each one in use is enabled and on the current version.
    5. Tell the user the quick switch-off: set pickup to `false` in the plugin settings, which hides the pickup method at checkout. The workflows can stay on.

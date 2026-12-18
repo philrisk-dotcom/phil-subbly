@@ -1,8 +1,0 @@
-{
-  "trigger": {
-    "body": { "externalId": "808529", "status": "COLLECTED" },
-    "headers": { "content-type": "application/json" },
-    "query": {}
-  },
-  "pins": {}
-}
