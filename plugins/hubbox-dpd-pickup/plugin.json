@@ -6,6 +6,7 @@
   "extensions": {
     "co.subbly.builder": {
       "displayName": "HubBox DPD Pickup",
+      "image": "cover.png",
       "setup": true,
       "fields": [
         {
