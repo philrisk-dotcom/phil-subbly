@@ -107,7 +107,7 @@
       "fields": {
         "environment": "sandbox",
         "shipping_method_id": "37308",
-        "brand": "Example Shop",
+        "shop_name": "Example Shop",
         "alert_email": "alerts@example.com"
       },
       "createdAt": "2026-12-01T09:00:00Z",

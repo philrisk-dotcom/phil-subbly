@@ -42,7 +42,10 @@ const pointOf = (source, metadata) => {
 
 export const run = async (results) => {
   const { check } = results
-  const brand = text(results.settings?.fields?.brand, 'Unknown brand')
+  // HubBox requires a brand on each line item and Subbly products have none,
+  // so it is the shop's name. Records made before 0.1.16 hold it in "brand".
+  const fields = results.settings?.fields
+  const brand = text(fields?.shop_name, text(fields?.brand, 'Unknown brand'))
 
   // results.orders holds the customer's recent orders. The ones on this
   // invoice go to HubBox together, as one HubBox order.
