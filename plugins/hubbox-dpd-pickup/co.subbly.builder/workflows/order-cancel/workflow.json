@@ -3,15 +3,15 @@
   "trigger": { "type": "subbly.order.cancelled" },
   "nodes": [
     {
+      "id": "settings",
+      "type": "subbly.metaobject.entry.get",
+      "input": { "metaobjectKey": "hubbox_settings", "handle": "settings" }
+    },
+    {
       "id": "check",
       "type": "code",
       "file": "nodes/check.js",
-      "retries": 0,
-      "env": [
-        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID",
-        "NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT",
-        "PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL"
-      ]
+      "retries": 0
     },
     {
       "id": "route",
@@ -94,7 +94,8 @@
     }
   ],
   "edges": [
-    { "from": "trigger", "to": "check" },
+    { "from": "trigger", "to": "settings" },
+    { "from": "settings", "to": "check" },
     { "from": "check", "to": "route" },
     { "from": "route", "to": "siblings", "output": "cancel" },
     { "from": "siblings", "to": "decide" },

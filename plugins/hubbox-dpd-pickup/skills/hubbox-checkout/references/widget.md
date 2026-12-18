@@ -16,7 +16,7 @@ const manager = new SingleWidgetManager({
 })
 ```
 
-- `env` is `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT` and `configId` is `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__CONFIG_ID`.
+- `env` is the environment from the project's HubBox settings file and `configId` is `NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__CONFIG_ID`.
 - `searchQuery` is the postcode the customer already entered, or empty.
 - Put `manager.iframeElem` inside `<hubbox-modal>` and toggle its `open` property.
 - For a later search, emit `manager.topics.emit.MAP_SEARCH_QUERY` with the new postcode.

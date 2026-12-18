@@ -25,9 +25,11 @@ const LOOKBACK_MS = 400 * 24 * 3600 * 1000
 
 export const run = async (results, ctx) => {
   const order = results.trigger.data
-  const methodId = String(ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__SHIPPING_METHOD_ID ?? '').trim()
-  const env = ctx.env.NEXT_PUBLIC_PLUGIN_HUBBOX_DPD_PICKUP__ENVIRONMENT === 'production' ? 'production' : 'sandbox'
-  const alertTo = String(ctx.env.PLUGIN_HUBBOX_DPD_PICKUP__ALERT_EMAIL ?? '').trim()
+  // The shop's hubbox_settings record, which the setup chat writes.
+  const settings = results.settings?.fields ?? {}
+  const methodId = String(settings.shipping_method_id ?? '').trim()
+  const env = settings.environment === 'production' ? 'production' : 'sandbox'
+  const alertTo = String(settings.alert_email ?? '').trim()
 
   const primaryOrderId = Number(order?.id) || 0
   const invoiceId = Number(order?.invoiceId) || 0

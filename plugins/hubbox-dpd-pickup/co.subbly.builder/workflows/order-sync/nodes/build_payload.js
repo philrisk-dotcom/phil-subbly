@@ -40,9 +40,9 @@ const pointOf = (source, metadata) => {
   return collectPointId ? { source, collectPointId, shop: metaValue(metadata, 'hubbox_dpd_shop_id') } : null
 }
 
-export const run = async (results, ctx) => {
+export const run = async (results) => {
   const { check } = results
-  const brand = text(ctx.env.PLUGIN_HUBBOX_DPD_PICKUP__BRAND, 'Unknown brand')
+  const brand = text(results.settings?.fields?.brand, 'Unknown brand')
 
   // results.orders holds the customer's recent orders. The ones on this
   // invoice go to HubBox together, as one HubBox order.

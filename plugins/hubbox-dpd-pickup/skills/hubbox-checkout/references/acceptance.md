@@ -18,7 +18,7 @@ Report pass or fail for each check, with how you tested it.
 14. One pickup purchase creates exactly one HubBox order with correct values in the order's currency. A second run of the same trigger skips it.
 15. A pickup renewal creates exactly one HubBox order for the same collect point, through HubBox Order Sync, and the checkout order is not sent a second time. Run its fixtures, or a real sandbox renewal if the user approved one.
 16. Cancelling a pickup order removes it from HubBox once.
-17. A forced failure sends the alert to the alert email in the plugin settings.
+17. A forced failure sends the alert to the alert email in the shop's `hubbox_settings` record.
 18. No secret appears in the browser bundle, the repository or the logs. Search the built client bundle for the client ID and secret values.
 19. The flow works on Chrome, Safari, Firefox and Edge, and at iPhone and Android sizes.
-20. Set pickup to `false` in the plugin settings: the pickup method disappears from the checkout.
+20. Set pickup to off in the project's HubBox settings file: the pickup method disappears from the checkout.
