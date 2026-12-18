@@ -28,14 +28,15 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
    The install form asks only for the widget config ID, client ID and client secret, so the rest is asked here. If the shop already has the `hubbox_settings` record, read it and ask only about what is missing or wrong. Look each answer up first, then ask one question at a time, offering what you found for the user to confirm or correct:
    - **Environment:** ask which HubBox console the client ID and secret were created in. Setup tests in sandbox, so the value is `sandbox`. If they came from the production console, ask the user to create a sandbox credential and put it in the plugin's settings before you go on.
    - **Pickup shipping method:** ask whether the shop already has a shipping method for DPD Pickup. If yes, list its shipping methods by name and price, let the user pick, and look the ID up yourself: never ask the user to find one. If no, create it as [Creating the shipping method](#creating-the-shipping-method) says. Either way, use the `shippingMethodId` the cart uses, not the shipping option ID.
-   - **Brand name:** HubBox gets it with each line item. Suggest the shop's name.
    - **Failure alert email:** workflow failures and the daily missing-order check go there. Suggest the shop's contact email.
+
+   Do not ask for the brand: use the shop's name. HubBox requires a brand on every line item, and Subbly products have no brand field to take it from. HubBox tells stores apart by their client ID and secret, not by the brand, so do not ask how many stores the user has either. Change the brand only if the user asks.
 
    Once the user confirms the answers, save them in the shop as a metaobject with one entry. Create only what is missing, and update the entry if it exists:
    - The metaobject: key `hubbox_settings`, name "HubBox settings", access level `private`, because the alert email must not reach the Storefront API. All four fields are `single_line_string` and required: `environment` (options `sandbox` and `production`), `shipping_method_id`, `brand`, `alert_email`.
    - The entry: handle `settings`, name "HubBox settings", with the four values. The workflows read exactly this key and this handle, and every run fails without them.
 
-   Done when you have read the entry back and all four values are right. **Stop**: show the user the saved values.
+   Done when you have read the entry back and all four values are right. **Stop**: show the user the saved values, and say that the brand is the shop's name.
 
 2. **Check the project.** Change nothing yet. Answer each point from the code and the Subbly API, and say plainly where you cannot:
    - The pickup shipping method: its name, price, countries and whether it is live, and that the ID in the settings record is the `shippingMethodId` the cart uses, not a shipping option ID.
