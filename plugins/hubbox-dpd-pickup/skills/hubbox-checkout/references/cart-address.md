@@ -41,7 +41,7 @@ Cart, order and subscription metadata can be replaced as a whole list on write. 
 
 HubBox Order Sync reads `hubbox_collect_point_id` from the order, where Subbly copies it from the completed cart. A pickup order without a valid one fails the sync and sends the alert.
 
-The checkout saves these metafields on the subscription, because each is created to save on the subscription. Renewals reuse that saved point: HubBox Order Sync sends each renewal with the subscription's `hubbox_collect_point_id`, and checks that the order still ships to `hubbox_dpd_shop_id`.
+The checkout saves these metafields on the subscription, because each is created to save on the subscription. Renewals reuse that saved point: HubBox Order Sync sends each renewal with the subscription's `hubbox_collect_point_id`, and checks that the order still ships to `hubbox_dpd_shop_id`. A subscriber changes that point in a custom customer portal, as the `hubbox-portal` skill says.
 
 ## Switching back to home delivery
 
@@ -49,4 +49,4 @@ When the customer picks another shipping method, put back the home address you k
 
 ## Billing and saved addresses
 
-The billing address stays the customer's own. If "billing same as shipping" is ticked, use the home address, not the shop. The shop never goes into the customer's address book and never becomes their default address.
+The billing address stays the customer's own. If "billing same as shipping" is ticked, use the home address, not the shop. At checkout, the shop never goes into the customer's address book and never becomes their default address. A pickup change in a custom customer portal does save the shop as an address, so wherever the checkout lists or prefills saved addresses, leave out every one whose line 2 starts with `S2S`.
