@@ -1,140 +1,153 @@
 {
   "trigger": {
-    "id": "evt_01JFHUBBOXTEST0000000001",
+    "id": "evt_01JFHUBBOXONETIME000003",
     "object": "event",
-    "type": "purchase.completed",
+    "type": "order.completed",
     "apiVersion": "2026-10-01",
     "createdAt": "2026-12-17T10:00:00Z",
     "shopId": 1001,
     "source": {
-      "channel": "storefront",
+      "channel": "system",
       "requestId": null
     },
     "subject": {
-      "type": "cart",
-      "id": "7d3f0c8e-1a2b-4c5d-8e9f-0a1b2c3d4e5f",
+      "type": "order",
+      "id": 808529,
       "url": null
     },
     "entity": null,
     "data": {
-      "id": "7d3f0c8e-1a2b-4c5d-8e9f-0a1b2c3d4e5f",
-      "status": "completed",
-      "shopId": 1001,
+      "id": 808529,
+      "subscriptionId": null,
+      "subscription": null,
+      "invoiceId": 61001,
+      "invoice": null,
       "customerId": 5501,
       "customer": null,
-      "customerInfo": {
-        "firstName": "Sam",
-        "lastName": "Taylor",
-        "email": "sam@example.com",
-        "marketingConsent": false,
-        "tosConsentAt": "2026-12-17T09:59:00Z",
-        "externalId": null
-      },
-      "couponId": null,
-      "couponCode": null,
-      "giftCardId": null,
-      "giftCardCode": null,
-      "referralId": null,
-      "funnelId": null,
-      "onboardingTemplateId": null,
+      "productId": 301,
+      "product": null,
+      "shippingAddressId": 9001,
+      "shippingAddress": null,
+      "billingAddress": null,
+      "paymentMethod": null,
+      "shippingMethodId": 37308,
+      "shippingMethod": null,
+      "transactionId": null,
+      "transaction": null,
+      "dueDate": "2026-12-17T10:00:00",
       "currencyCode": "GBP",
       "baseCurrencyCode": "GBP",
-      "shippingMethodId": 37308,
+      "status": "awaiting_delivery",
+      "fulfillmentStatus": "unfulfilled",
       "shippingCarrierId": null,
+      "shippingCarrier": null,
       "shippingCarrierService": null,
-      "shippingAddressId": 9001,
-      "shippingAddress": {
-        "firstName": "Sam",
-        "lastName": "Taylor",
-        "companyName": "DPD Pickup - Corner Shop",
-        "countryId": 826,
-        "countryCode": "GB",
-        "regionId": null,
-        "regionCode": null,
-        "addressOne": "12 High Street",
-        "addressTwo": "S2SGB24944",
-        "city": "Leeds",
-        "region": null,
-        "country": "United Kingdom",
-        "zip": "LS1 4AP",
-        "phone": "07700900123"
-      },
-      "pickupInfo": null,
-      "billingAddressId": 9002,
-      "billingAddress": {
-        "firstName": "Sam",
-        "lastName": "Taylor",
-        "companyName": null,
-        "countryId": 826,
-        "countryCode": "GB",
-        "regionId": null,
-        "regionCode": null,
-        "addressOne": "3 Park Road",
-        "addressTwo": null,
-        "city": "Leeds",
-        "region": null,
-        "country": "United Kingdom",
-        "zip": "LS6 2AB",
-        "phone": "07700900123"
-      },
-      "paymentMethodId": 7001,
-      "giftInfo": {
-        "message": null,
-        "startsAt": null,
-        "numberOfOrders": null,
-        "recipientEmail": null
-      },
-      "startsAt": null,
+      "packageId": null,
+      "carrier": null,
+      "carrierService": null,
+      "trackingNumber": null,
+      "trackingUrl": null,
+      "unpaid": false,
+      "exchangeRate": null,
+      "gift": null,
+      "total": 2999,
+      "subTotal": 2999,
+      "taxAmount": null,
+      "taxRate": null,
+      "applicationFee": null,
+      "customsFee": null,
+      "adjustment": 0,
+      "disputed": false,
+      "refunded": false,
+      "refundedAmount": 0,
+      "test": true,
+      "archived": false,
       "items": [
         {
-          "id": "c1a2b3c4-0000-4000-8000-000000000001",
-          "type": "subscription",
+          "id": 1,
           "productId": 301,
-          "productParentId": 300,
-          "bundleId": null,
-          "quantity": 1,
+          "product": null,
+          "subscriptionId": null,
+          "subscriptionItemId": null,
           "description": "Broadband router",
-          "productName": "Broadband router",
-          "digital": false,
-          "addon": false,
-          "addonDuration": null,
-          "origin": null,
-          "options": null,
-          "amountOff": null,
-          "percentOff": null,
-          "giftCard": {
-            "customerEmail": null,
-            "customerName": null,
-            "message": null
+          "type": "product_one_time",
+          "amount": 2999,
+          "quantity": 1,
+          "active": true,
+          "survey": null,
+          "preferences": null,
+          "discountAmount": null,
+          "taxAmount": null,
+          "taxRate": null,
+          "taxId": null,
+          "taxGroupId": null,
+          "bundle": {
+            "items": []
           },
-          "bundle": null,
           "metadata": null,
-          "createdAt": "2026-12-17T09:50:00Z",
-          "updatedAt": "2026-12-17T09:59:00Z"
+          "createdAt": "2026-12-17T10:00:00Z",
+          "updatedAt": null
         }
       ],
-      "metadata": [],
-      "purchase": {
-        "invoiceId": 61001,
-        "subscriptionId": 51001,
-        "orderIds": [
-          808529
-        ],
-        "total": 2999
-      },
-      "completedAt": "2026-12-17T10:00:00Z",
-      "expiredAt": null,
-      "abandonedAt": null,
-      "restoredAt": null,
-      "createdAt": "2026-12-17T09:50:00Z",
-      "updatedAt": "2026-12-17T10:00:00Z"
+      "tags": [],
+      "tagsMeta": [],
+      "metadata": [
+        {
+          "id": 41,
+          "name": "HubBox collect point ID",
+          "slug": "hubbox_collect_point_id",
+          "description": null,
+          "unit": null,
+          "dataType": "single_line_string",
+          "preset": false,
+          "multiple": false,
+          "accessLevel": "storefront",
+          "saveBehavior": "subscription",
+          "editable": false,
+          "variant": false,
+          "values": [
+            {
+              "id": 951,
+              "valueId": null,
+              "value": "6d3b56dd-6f5b-4ea4-8797-547cd945284f",
+              "metadata": null
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "HubBox DPD shop ID",
+          "slug": "hubbox_dpd_shop_id",
+          "description": null,
+          "unit": null,
+          "dataType": "single_line_string",
+          "preset": false,
+          "multiple": false,
+          "accessLevel": "storefront",
+          "saveBehavior": "subscription",
+          "editable": false,
+          "variant": false,
+          "values": [
+            {
+              "id": 952,
+              "valueId": null,
+              "value": "GB24944",
+              "metadata": null
+            }
+          ]
+        }
+      ],
+      "shippingItems": [],
+      "discounts": [],
+      "createdAt": "2026-12-17T10:00:00Z",
+      "updatedAt": null
     }
   },
   "pins": {
-    "get_orders": [
+    "orders": [
       {
         "id": 808529,
-        "subscriptionId": 51001,
+        "subscriptionId": null,
         "subscription": null,
         "invoiceId": 61001,
         "invoice": null,
@@ -199,10 +212,10 @@
             "id": 1,
             "productId": 301,
             "product": null,
-            "subscriptionId": 51001,
+            "subscriptionId": null,
             "subscriptionItemId": null,
             "description": "Broadband router",
-            "type": "first",
+            "type": "product_one_time",
             "amount": 2999,
             "quantity": 1,
             "active": true,
@@ -233,15 +246,37 @@
             "dataType": "single_line_string",
             "preset": false,
             "multiple": false,
-            "accessLevel": "private",
+            "accessLevel": "storefront",
             "saveBehavior": "subscription",
-            "editable": true,
+            "editable": false,
             "variant": false,
             "values": [
               {
-                "id": 941,
+                "id": 951,
                 "valueId": null,
                 "value": "6d3b56dd-6f5b-4ea4-8797-547cd945284f",
+                "metadata": null
+              }
+            ]
+          },
+          {
+            "id": 45,
+            "name": "HubBox DPD shop ID",
+            "slug": "hubbox_dpd_shop_id",
+            "description": null,
+            "unit": null,
+            "dataType": "single_line_string",
+            "preset": false,
+            "multiple": false,
+            "accessLevel": "storefront",
+            "saveBehavior": "subscription",
+            "editable": false,
+            "variant": false,
+            "values": [
+              {
+                "id": 952,
+                "valueId": null,
+                "value": "GB24944",
                 "metadata": null
               }
             ]

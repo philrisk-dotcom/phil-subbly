@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@subbly/plugins-cli/schemas/marketplace.schema.json",
   "slug": "phil-subbly",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "plugins": [
     {
       "slug": "hubbox-dpd-pickup",

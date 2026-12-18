@@ -16,7 +16,7 @@ Report pass or fail for each check, with how you tested it.
 12. If HubBox fails to load, the customer can still check out with home delivery.
 13. Referral code, start date, coupon and add-ons still reach the order alongside pickup.
 14. One pickup purchase creates exactly one HubBox order with correct values in the order's currency. A second run of the same trigger skips it.
-15. A pickup renewal creates exactly one HubBox order for the same collect point, through HubBox Renewal Sync, and the checkout order is not sent a second time. Run its fixtures, or a real sandbox renewal if the user approved one.
+15. A pickup renewal creates exactly one HubBox order for the same collect point, through HubBox Order Sync, and the checkout order is not sent a second time. Run its fixtures, or a real sandbox renewal if the user approved one.
 16. Cancelling a pickup order removes it from HubBox once.
 17. A forced failure sends the alert to the alert email in the plugin settings.
 18. No secret appears in the browser bundle, the repository or the logs. Search the built client bundle for the client ID and secret values.
