@@ -31,6 +31,6 @@ Report pass or fail for each, with a test subscription and no real charge:
 5. A refused or failed save leaves the old address, method and point in place, and the customer sees an error.
 6. With two subscriptions at the same shop, changing one leaves the other alone.
 7. A signed-out visitor, or another customer, cannot change the subscription.
-8. No pickup shop is offered as a home address, and the billing address never changes.
+8. No pickup shop is offered as a home address, and the billing address does not change. If the subscription's billing address has a line 2 starting with `S2S`, it came from a checkout that did not write billing: tell the user, because the shop must correct it in the Subbly dashboard.
 
 If the user approves a real sandbox renewal, which charges the test payment method, confirm it reaches HubBox with the **new** collect point.
