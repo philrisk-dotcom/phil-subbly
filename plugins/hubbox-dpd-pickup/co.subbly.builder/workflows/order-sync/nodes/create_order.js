@@ -88,7 +88,7 @@ export const run = async (results, ctx) => {
   }
   // The store write commits with this node, before any Subbly write, so a
   // later failure never sends the order twice.
-  await ctx.store.put(check.storeKey, { hubboxOrderId, orderIds: check.orderIds, at: new Date().toISOString() })
+  await ctx.store.put(check.storeKey, { hubboxOrderId, orderIds: payload.orderIds, at: new Date().toISOString() })
   console.log(`order ${check.primaryOrderId}: HubBox order ${hubboxOrderId || '(no id returned)'} created`)
   return { hubboxOrderId, reused: false }
 }

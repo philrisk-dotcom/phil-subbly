@@ -51,19 +51,18 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
 
    Subbly makes each slug from the name you give, and usually writes it with dashes, so `hubbox_order_id` becomes `hubbox-order-id`. That is expected: the checkout and every workflow treat a dash and an underscore as the same. Never create a second field to get the other spelling, and never stop setup over it. If a shop has both spellings of one field, stop and ask the user which one to keep, because the workflows would read only one of them.
 
-   Done when each of the eight exists once, in either spelling. The order and renewal syncs fail with an alert if either workflow metafield is missing.
+   Done when each of the eight exists once, in either spelling. HubBox Order Sync fails with an alert if either workflow metafield is missing.
 
 4. **Build the checkout.** Load the `hubbox-checkout` skill and follow it. If step 1 created the shipping method, publish it as Creating the shipping method says before you test. Done when its done criteria hold in the preview. **Stop**: show the preview on desktop and at 360px wide, the structure of one confirmed widget payload, and the cart address and metadata saved by a test selection.
 
-5. **Check the workflows.** The plugin ships four workflows, all switched off. Say what each does, in one line each:
-   - **HubBox Order Sync** sends each completed pickup checkout to HubBox once and saves the HubBox order ID and the pickup point on the Subbly orders.
-   - **HubBox Renewal Sync** sends each pickup renewal to HubBox once, to the point saved on the subscription or an earlier order, and alerts instead when that point is missing or no longer matches the order address.
+5. **Check the workflows.** The plugin ships three workflows, all switched off on a new install. Say what each does, in one line each:
+   - **HubBox Order Sync** sends each pickup order, from a checkout or a renewal, to HubBox once and saves the HubBox order ID and the pickup point on the Subbly orders. A renewal goes to the point saved on its order, its subscription or an earlier order. It alerts instead when the point is missing or does not match the order address.
    - **HubBox Order Cancel** removes the HubBox order when its Subbly orders are all cancelled.
    - **HubBox Missing Order Check** emails a daily digest of pickup orders, checkouts and renewals, from the last 8 days that have no HubBox order ID.
 
-   Run each with its fixtures, which pin every HubBox call, Subbly write and email. Done when each fixture run succeeds, the home-delivery fixture skips at the first switch, and Renewal Sync's checkout-order fixture skips at `ready`.
+   Run each with its fixtures, which pin every HubBox call, Subbly write and email. Done when each fixture run succeeds and the home-delivery fixture skips at the first switch. If the Workflows page still lists HubBox Renewal Sync from an older version, say that Order Sync has replaced it and it can no longer start.
 
-6. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync and HubBox Renewal Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201, that the order now holds `hubbox_order_id`, `hubbox_collect_point_id` and `hubbox_dpd_shop_id`, that the subscription holds `hubbox_collect_point_id`, and that Renewal Sync skipped the checkout order. If the user approves a test renewal, which charges the test payment method, bring the subscription's next payment date forward and confirm the renewal order reaches HubBox with the same collect point. Cancel that order and confirm HubBox Order Cancel removed it once. Done when each is confirmed or the failure is reported with its run.
+6. **Send one real sandbox order.** Ask the user's approval first. Then enable HubBox Order Sync in sandbox only, place one pickup test order in the preview, and confirm that HubBox answered 201, that the order now holds `hubbox_order_id`, `hubbox_collect_point_id` and `hubbox_dpd_shop_id`, and, if the order started a subscription, that the subscription holds `hubbox_collect_point_id`. If the user approves a test renewal, which charges the test payment method, bring the subscription's next payment date forward and confirm the renewal order reaches HubBox with the same collect point. Cancel that order and confirm HubBox Order Cancel removed it once. Done when each is confirmed or the failure is reported with its run.
 
 7. **Acceptance checks.** Load the `hubbox-checkout` skill's `references/acceptance.md` and report pass or fail for each check. **Stop**: send the results and wait for the user's approval to go live.
 

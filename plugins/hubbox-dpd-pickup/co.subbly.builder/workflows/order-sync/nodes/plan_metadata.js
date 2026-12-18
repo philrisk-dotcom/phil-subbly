@@ -1,8 +1,8 @@
 // Order metadata is replaced as a whole list on write, so this keeps every
 // existing metafield and adds hubbox_order_id and hubbox_linked_order_ids.
 // It also saves the pickup point (hubbox_collect_point_id, hubbox_dpd_shop_id)
-// on each order, so HubBox Renewal Sync can carry it to renewals when the
-// subscription does not hold it. A missing point metafield is skipped, never
+// on each order, so the next renewal can find it there when the subscription
+// does not hold it. A missing point metafield is skipped, never
 // a failure: HubBox already holds the order at this step.
 import { TerminalError } from '@subbly/workflows'
 
@@ -20,7 +20,8 @@ const toWrite = (field) => ({
 
 export const run = async (results) => {
   const { check, create_order: created, build_payload: payload } = results
-  const orders = (results.get_orders ?? []).filter(Boolean)
+  const ids = new Set(payload.orderIds)
+  const orders = (results.orders ?? []).filter((o) => o && ids.has(o.id))
   const bySlug = Object.fromEntries((results.metafields?.data ?? []).map((m) => [slugKey(m.slug), m.id]))
   const orderField = bySlug.hubbox_order_id
   const linkedField = bySlug.hubbox_linked_order_ids
@@ -37,7 +38,7 @@ export const run = async (results) => {
   }
 
   const ours = new Set([orderField, linkedField, ...pointFields.map(([id]) => id)])
-  const linked = check.orderIds.join(',')
+  const linked = payload.orderIds.join(',')
   const updates = orders.map((order) => ({
     id: order.id,
     metadata: [

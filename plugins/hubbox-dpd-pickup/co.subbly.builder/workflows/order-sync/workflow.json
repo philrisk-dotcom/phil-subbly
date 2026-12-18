@@ -1,7 +1,7 @@
 {
   "name": "HubBox Order Sync",
   "trigger": {
-    "type": "subbly.purchase.completed"
+    "type": "subbly.order.completed"
   },
   "nodes": [
     {
@@ -28,33 +28,24 @@
       }
     },
     {
-      "id": "get_orders",
-      "type": "core.loop",
+      "id": "orders",
+      "type": "subbly.order.list",
       "input": {
-        "items": {
-          "expression": "results.check.orderIds"
-        }
+        "customerId": {
+          "expression": "results.check.customerId"
+        },
+        "createdAt": {
+          "expression": "{'gte': results.check.since}"
+        },
+        "perPage": 100,
+        "expand": [
+          "subscription",
+          "shipping_address",
+          "shipping_method",
+          "items.product"
+        ]
       },
-      "body": {
-        "nodes": [
-          {
-            "id": "order",
-            "type": "subbly.order.get",
-            "input": {
-              "id": {
-                "expression": "iter.value"
-              },
-              "expand": [
-                "customer",
-                "shipping_address",
-                "shipping_method",
-                "items.product"
-              ]
-            }
-          }
-        ],
-        "edges": []
-      }
+      "pages": true
     },
     {
       "id": "metafields",
@@ -160,7 +151,7 @@
           "expression": "'HubBox order sync failed for Subbly order ' + string(results.check.primaryOrderId)"
         },
         "html": {
-          "expression": "'<!doctype html><html><body style=\"font-family:Arial,sans-serif;font-size:14px;color:#222\"><h2 style=\"font-size:18px\">HubBox order sync failed</h2><p>Subbly order: <b>' + string(results.check.primaryOrderId) + '</b></p>' + (has(results.create_order) ? '<p><b>HubBox already holds this order (HubBox ID ' + results.create_order.hubboxOrderId + ').</b> Only saving hubbox_order_id in Subbly failed. Do not send the order again: add hubbox_order_id to the Subbly order by hand, or fix the cause and re-run.</p>' : '<p><b>Before you re-run, check HubBox Console for an order with external ID ' + string(results.check.primaryOrderId) + '.</b> If the request reached HubBox before it failed, HubBox may already hold the order, and a re-run would create a duplicate.</p>') + '<p>Open HubBox Order Sync on the Workflows page and read the failed run for the step and the error message.</p></body></html>'"
+          "expression": "'<!doctype html><html><body style=\"font-family:Arial,sans-serif;font-size:14px;color:#222\"><h2 style=\"font-size:18px\">HubBox order sync failed</h2><p>Subbly order: <b>' + string(results.check.primaryOrderId) + '</b></p>' + (has(results.create_order) ? '<p><b>HubBox already holds this order (HubBox ID ' + results.create_order.hubboxOrderId + ').</b> Only saving hubbox_order_id in Subbly failed. Do not send the order again: add hubbox_order_id to the Subbly order by hand, or fix the cause and re-run.</p>' : '<p><b>Before you re-run, check HubBox Console for an order with external ID ' + string(results.check.primaryOrderId) + '.</b> If the request reached HubBox before it failed, HubBox may already hold the order, and a re-run would create a duplicate.</p>') + '<p>Open HubBox Order Sync on the Workflows page and read the failed run for the step and the error message. If the saved pickup point is missing or no longer matches the order address, fix hubbox_collect_point_id and hubbox_dpd_shop_id on the order or its subscription, or fix the address, then re-run.</p></body></html>'"
         }
       }
     }
@@ -176,11 +167,11 @@
     },
     {
       "from": "route",
-      "to": "get_orders",
+      "to": "orders",
       "output": "send"
     },
     {
-      "from": "get_orders",
+      "from": "orders",
       "to": "metafields"
     },
     {

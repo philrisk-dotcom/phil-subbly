@@ -39,9 +39,9 @@ Cart, order and subscription metadata can be replaced as a whole list on write. 
 | `hubbox_network` | `dpd` |
 | `hubbox_home_address` | The customer's own address, as JSON |
 
-The order sync workflow reads `hubbox_collect_point_id` from the completed cart. A pickup order without a valid one fails the sync and sends the alert.
+HubBox Order Sync reads `hubbox_collect_point_id` from the order, where Subbly copies it from the completed cart. A pickup order without a valid one fails the sync and sends the alert.
 
-The checkout saves these metafields on the subscription, because each is created to save on the subscription. Renewals reuse that saved point: the renewal sync sends each renewal to HubBox with the subscription's `hubbox_collect_point_id`, and checks that the order still ships to `hubbox_dpd_shop_id`.
+The checkout saves these metafields on the subscription, because each is created to save on the subscription. Renewals reuse that saved point: HubBox Order Sync sends each renewal with the subscription's `hubbox_collect_point_id`, and checks that the order still ships to `hubbox_dpd_shop_id`.
 
 ## Switching back to home delivery
 
