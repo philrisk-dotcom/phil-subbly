@@ -12,7 +12,7 @@ Report pass or fail for each check, with how you tested it.
 8. Switching to home delivery restores the customer's address and clears only the `hubbox_` metadata.
 9. Refresh and the back button keep the selection.
 10. Guests, logged-in customers and customers with a saved address can all complete checkout.
-11. Saved addresses and the billing address never change to the shop.
+11. The billing address is the customer's own, never the shop. Check it on the placed order, on its invoice and on its subscription in Subbly, not only on the cart, for a guest, a signed-in customer and a customer who changed shop before paying. No shop is offered as a saved address or becomes the default one.
 12. If HubBox fails to load, the customer can still check out with home delivery.
 13. Referral code, start date, coupon and add-ons still reach the order alongside pickup.
 14. One pickup purchase creates exactly one HubBox order with correct values in the order's currency. A second run of the same trigger skips it.
