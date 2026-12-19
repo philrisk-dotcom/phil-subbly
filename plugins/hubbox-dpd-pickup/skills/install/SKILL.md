@@ -5,7 +5,7 @@ description: Set up HubBox DPD Pickup right after the user installs it. Use only
 
 # Set up HubBox DPD Pickup
 
-**A custom checkout is required.** Pickup works only in a checkout page built in this project, because the HubBox map, the saved shop and the payment guard live in it. Subbly's hosted checkout and checkout widget cannot hold them. A custom customer portal is optional: with one, subscribers can also change their pickup shop or switch to home delivery for renewals.
+**The Custom Cart & Checkout plugin is required.** Pickup works only in the checkout page that plugin adds to this project, because the HubBox map, the saved shop and the payment guard live in it. Subbly's hosted checkout and checkout widget cannot hold them. A custom customer portal is optional: with one, subscribers can also change their pickup shop or switch to home delivery for renewals.
 
 Lead the user through these steps in order, one at a time. Each step ending in **Stop** waits for the user's reply before the next one. Build and test against HubBox sandbox. Publish the site, enable a workflow or switch to production only when step 9 says so and the user has approved it.
 
@@ -25,7 +25,9 @@ HubBox keeps sandbox and production apart, each with its own API Client v2 crede
 
 ## Steps
 
-1. **Settle the remaining settings.** First check that this project has a custom checkout: a checkout page in its own code. If it opens Subbly's hosted checkout or checkout widget, or redirects to a checkout on another domain, stop here, before asking or creating anything. Tell the user that this plugin requires a custom checkout, and that setup can continue once this project has one. Offer to build it first, as separate work.
+1. **Settle the remaining settings.** First check that the Custom Cart & Checkout plugin is installed in this project, and that its checkout page is in the project's code. If you cannot see which plugins are installed, ask the user that one question.
+
+   If the plugin is not installed, or its checkout page is missing, end setup here, before asking or creating anything else. Reply only: "HubBox DPD Pickup needs the Custom Cart & Checkout plugin, which isn't set up in this project. Install it and finish its setup, then start this setup again." A checkout page that did not come from that plugin does not count. Building a checkout is not part of this plugin, so make no offer to build one and suggest no workaround.
 
    The install form asks only for the widget config ID, client ID and client secret, so the rest is asked here. If the shop already has the `hubbox_settings` record, read it and ask only about what is missing or wrong. Look each answer up first, then settle these three settings with the user, one question at a time and no other setting, offering what you found for the user to confirm or correct:
    - **Environment:** ask which HubBox console the client ID and secret were created in. Setup tests in sandbox, so the value is `sandbox`. If they came from the production console, ask the user to create a sandbox credential and put it in the plugin's settings before you go on.

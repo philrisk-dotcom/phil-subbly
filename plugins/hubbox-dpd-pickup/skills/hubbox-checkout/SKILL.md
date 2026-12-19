@@ -5,7 +5,7 @@ description: HubBox DPD Pickup in the custom checkout. Use when building or chan
 
 # HubBox pickup in the checkout
 
-This needs a custom checkout: a checkout page in this project's own code. Subbly's hosted checkout and checkout widget cannot hold the map. If the project has no custom checkout, tell the user it is required and stop.
+This works only in the checkout page that the Custom Cart & Checkout plugin adds to the project. If that plugin is not installed, tell the user it is required and stop: building a checkout is not part of this plugin.
 
 The customer picks a DPD Pickup shop in HubBox's own map, inside the checkout. The checkout saves that shop as the cart's shipping address, through the checkout's existing cart update method. Everything server-side with HubBox is the plugin's workflows' job, not the checkout's.
 
