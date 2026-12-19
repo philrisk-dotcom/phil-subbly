@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hubbox-dpd-pickup",
-  "description": "Requires a custom checkout built in your project. Lets customers choose a DPD Pickup shop at checkout with the HubBox map, delivers the order there, and keeps HubBox in step through workflows that send each pickup order, renewals included, cancel it, and flag any that failed to sync. If your project also has a custom customer portal, subscribers can change their pickup shop or switch to home delivery.",
+  "description": "Requires the Custom Cart & Checkout plugin. Lets customers choose a DPD Pickup shop at checkout with the HubBox map, delivers the order there, and keeps HubBox in step through workflows that send each pickup order, renewals included, cancel it, and flag any that failed to sync. If your project also has a custom customer portal, subscribers can change their pickup shop or switch to home delivery.",
   "keywords": ["hubbox", "dpd", "pickup", "click and collect", "checkout", "shipping"],
   "extensions": {
     "co.subbly.builder": {
