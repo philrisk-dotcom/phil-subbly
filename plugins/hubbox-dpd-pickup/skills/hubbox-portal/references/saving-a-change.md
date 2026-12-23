@@ -25,7 +25,7 @@ The customer confirms a shop in the map, exactly as at checkout: nothing is save
 ## Writing the metadata
 
 - Send the subscription's whole metadata list with your changes merged in, because the write can replace the list. Look each `hubbox_` field up by slug, treating a dash and an underscore as the same.
-- A value read back is not always in the form Subbly accepts. Send a json value as a JSON string, and a preset value as the ID of its option.
+- A value read back is not always in the form Subbly accepts. Send a json value as a JSON string, a preset value as the ID of its option, a date as `YYYY-MM-DD`, and a date and time in UTC as `YYYY-MM-DD HH:MM:SS`, with a space instead of `T` and no fractions of a second, `Z` or offset.
 - `subscriptions.update` also requires `quantity`: send the subscription's current one, never a guess. It is null on a subscription with several plans. If Subbly refuses the write there, offer that subscription only the move to home, and tell the user about the limit.
 
 ## When a step fails
