@@ -9,10 +9,22 @@ import { TerminalError } from '@subbly/workflows'
 // Subbly makes a metafield's slug from its name, so a field may be
 // hubbox-order-id or hubbox_order_id. Slugs are compared in one form.
 const slugKey = (s) => String(s ?? '').trim().toLowerCase().replace(/-/g, '_')
+// Subbly returns a datetime as 2026-12-23T13:18:55.000000Z but only accepts
+// 2026-12-23 13:18:55, in UTC, and a date only as 2026-12-23. A value with no
+// offset is already UTC. One that is not a date is left for Subbly to refuse.
+const writeDate = (dataType, value) => {
+  const s = String(value ?? '').trim()
+  const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(s) && s.length > 10
+  const time = Date.parse(hasOffset || s.length <= 10 ? s : `${s.replace(' ', 'T')}Z`)
+  if (!s || Number.isNaN(time)) return value
+  return new Date(time).toISOString().slice(0, dataType === 'date' ? 10 : 19).replace('T', ' ')
+}
 // Subbly reads a json metafield back as an object but only accepts it as a
 // JSON string, so those values are written back stringified.
-const writeValue = (field, value) =>
-  field.dataType === 'json' || (value !== null && typeof value === 'object') ? (typeof value === 'string' ? value : JSON.stringify(value)) : value
+const writeValue = (field, value) => {
+  if (field.dataType === 'datetime' || field.dataType === 'date') return writeDate(field.dataType, value)
+  return field.dataType === 'json' || (value !== null && typeof value === 'object') ? (typeof value === 'string' ? value : JSON.stringify(value)) : value
+}
 const toWrite = (field) => ({
   id: field.id,
   values: (field.values ?? []).map((v) => (field.preset ? { id: v.valueId ?? v.id } : { value: writeValue(field, v.value) })),
